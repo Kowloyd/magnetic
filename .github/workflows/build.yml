@@ -25,7 +25,7 @@ jobs:
             os: windows-2022
             artifact: MAGNETIC-Windows-x64
           - name: macOS
-            os: macos-latest
+            os: macos-15-intel
             artifact: MAGNETIC-macOS-Universal
 
     steps:
