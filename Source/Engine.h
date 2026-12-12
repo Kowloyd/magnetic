@@ -118,7 +118,7 @@ public:
         wowF = 0.5 + hitRng().uni() * 0.3; flF = 6 + hitRng().uni();
         vHp.set (Biquad::HP, 50, 1, 0, sr); vLp.set (Biquad::LP, 10500, 1, 0, sr);
         crk.start (0.85 + hitRng().uni() * 0.3); crHp.set (Biquad::HP, 900, 1, 0, sr); ruLp.set (Biquad::LP, 35, 1, 0, sr);
-        for (auto* s : { &sHp, &sLp, &sRes, &sLow, &sMid, &sHigh, &sTrim, &sMk, &sVol, &sCa, &sTin, &sVa, &sVin, &sCr, &sRu, &sTremB, &sLfoA,
+        for (auto* s : { &sHp, &sLp, &sRes, &sLow, &sMid, &sHigh, &sTrim, &sMk, &sVol, &sCa, &sTin, &sTout, &sVa, &sVin, &sCr, &sRu, &sTremB, &sLfoA,
                          &sSend[0], &sSend[1], &sSend[2], &sSend[3] })
             s->setup (sampleRate, 0.015);
         first = true;
@@ -137,9 +137,20 @@ public:
         sLow.target = m (ParamIndex::low); sMid.target = m (ParamIndex::mid); sHigh.target = m (ParamIndex::high);
         const float g = m (ParamIndex::gain);
         sTrim.target = dbToGain (g) * 0.6f; sMk.target = g > 0 ? dbToGain (-g * 0.45f) : 1.0f;
-        const bool tape = m (ParamIndex::tape) > 0.5f, vin = m (ParamIndex::vin) > 0.5f;
-        sCa.target = tape ? 0.0f : 1.0f; sTin.target = tape ? 1.5f : 0.0f;
-        sVa.target = vin ? 0.0f : 1.0f; sVin.target = vin ? 1.0f : 0.0f; sCr.target = vin ? 0.09f : 0.0f; sRu.target = vin ? 0.5f : 0.0f;
+        // TAPE / VINYL amount 0..2 (1 = the original fixed level); same maps as TAPEMAP / VINMAP in ui/index.html.
+        // Tape: drive grows with the amount, level-compensated so low settings stay clean (no dry/wet comb).
+        const float ta = std::max (0.0f, m (ParamIndex::tape)), va = std::max (0.0f, m (ParamIndex::vin));
+        if (ta <= 0.005f) { sCa.target = 1; sTin.target = 0; sTout.target = 0; }
+        else
+        {
+            const float g = ta <= 1 ? 3 * ta : 3 * (1 + (ta - 1) * 1.5f);
+            sCa.target = 0; sTin.target = g * 0.5f; sTout.target = ta <= 1 ? std::tanh (2.0f) * (1 + 1.49f * ta) / g : 0.8f;
+        }
+        // Vinyl: the band narrows and crackle / rumble scale with the amount.
+        const bool vOn = va > 0.005f; const float vm = std::min (1.0f, va);
+        sVa.target = vOn ? 0.0f : 1.0f; sVin.target = vOn ? 1.0f : 0.0f; sCr.target = 0.09f * va; sRu.target = 0.5f * va;
+        vHp.setFreq (va <= 1 ? 20 * std::pow (2.5f, vm) : 50 * std::pow (1.8f, va - 1), sr);
+        vLp.setFreq (va <= 1 ? 20000 * std::pow (0.525f, vm) : 10500 * std::pow (0.66f, va - 1), sr);
         const bool mute = m (ParamIndex::mute) > 0.5f, solo = m (ParamIndex::solo) > 0.5f;
         const bool audible = ! mute && (! anySolo || solo);
         sVol.target = audible ? faderGain (m (ParamIndex::vol)) : 0.0f;
@@ -151,7 +162,7 @@ public:
         sLfoA.target = dest == 2 ? dep * 0.5f : 0.0f; sTremB.target = dest == 2 ? 1 - dep * 0.5f : 1.0f;
         if (first)
         {
-            for (auto* s : { &sHp, &sLp, &sRes, &sLow, &sMid, &sHigh, &sTrim, &sMk, &sVol, &sCa, &sTin, &sVa, &sVin, &sCr, &sRu, &sTremB, &sLfoA,
+            for (auto* s : { &sHp, &sLp, &sRes, &sLow, &sMid, &sHigh, &sTrim, &sMk, &sVol, &sCa, &sTin, &sTout, &sVa, &sVin, &sCr, &sRu, &sTremB, &sLfoA,
                              &sSend[0], &sSend[1], &sSend[2], &sSend[3] })
                 s->reset (s->target);
             first = false;
@@ -197,7 +208,7 @@ public:
         x = eqH (eqM (eqL (x)));
 
         // TAPE (clean path crossfaded with saturated, bumped, rolled-off, wow/flutter path)
-        const float ca = sCa.next(), ti = sTin.next();
+        const float ca = sCa.next(), ti = sTin.next(), to = sTout.next();
         float post = x * ca;
         if (ti > 1e-5f || tapeTail > 0)
         {
@@ -207,7 +218,7 @@ public:
             tDelay.push (y);
             wowPh += wowF / sr; flPh += flF / sr; wowPh -= std::floor (wowPh); flPh -= std::floor (flPh);
             const double d = 0.006 + 0.0007 * std::sin (2 * kPi * wowPh) + 0.00012 * std::sin (2 * kPi * flPh);
-            post += tDelay.read (d * sr) * 0.8f;
+            post += tDelay.read (d * sr) * to;
             tapeTail = ti > 1e-5f ? (int) (sr * 0.1f) : tapeTail - 1;
         }
         // VINYL
@@ -255,7 +266,7 @@ private:
     double wowPh = 0, flPh = 0, wowF = 0.6, flF = 6.5, lfoPh = 0;
     int tapeTail = 0;
     Crackle crk; Noise rumble;
-    Smooth sHp, sLp, sRes, sLow, sMid, sHigh, sTrim, sMk, sVol, sCa, sTin, sVa, sVin, sCr, sRu, sTremB, sLfoA, sSend[4];
+    Smooth sHp, sLp, sRes, sLow, sMid, sHigh, sTrim, sMk, sVol, sCa, sTin, sTout, sVa, sVin, sCr, sRu, sTremB, sLfoA, sSend[4];
     int lfoType = 0; float lfoRate = 2, lfoP = 0, lfoF = 0;
     float fHp = 20, fLp = 18000, fRes = 0.7f, fLow = 0, fMid = 0, fHigh = 0;
     unsigned ctr = 0;

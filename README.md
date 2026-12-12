@@ -9,7 +9,7 @@ Every sound is synthesised in real time (no samples): coil clicks, mains hum, ra
 - **6 voices:** KICK, SNARE, HI-HAT, NOISE, TOM, and SYNTH with 6 engines (EM Bass, Radio Pulse, Resonant Metal, Electric Drone, FM, Experimental).
 - **Per channel:**
   - VCO, ADSR, HPF/LPF with resonance, LFO, 3-band EQ and gain
-  - VINYL and TAPE switches
+  - VINYL and TAPE amount knobs (0–200 %, 100 % = classic setting)
   - 4 FX sends
   - RND button that randomises the whole channel
 - **Sequencer:**
