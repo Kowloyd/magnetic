@@ -13,6 +13,7 @@ endif()
 
 option(MAGNETIC_CLAP "Build the CLAP format (clap-juce-extensions)" ON)
 option(MAGNETIC_TOOLS "Build the offline render tool used for testing" OFF)
+option(MAGNETIC_TESTS "Build the automated test programs (CTest)" OFF)
 
 include(FetchContent)
 
@@ -59,6 +60,8 @@ juce_add_binary_data(MagneticUI
     SOURCES
         ui/index.html
         ui/logo.png
+        ui/tex/metal.jpg
+        ui/tex/wood.jpg
         ui/fonts.css
         ui/default_state.json
         ui/fonts/barlowsc-500-latin.woff2
@@ -109,4 +112,23 @@ if(MAGNETIC_TOOLS)
     target_compile_definitions(magnetic_render PRIVATE JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0)
     target_link_libraries(magnetic_render PRIVATE juce::juce_audio_formats juce::juce_dsp
         PUBLIC juce::juce_recommended_config_flags)
+endif()
+
+if(MAGNETIC_TESTS)
+    enable_testing()
+    # DSP / sequencer tests: the engine alone, no plugin wrapper
+    juce_add_console_app(magnetic_engine_tests PRODUCT_NAME "magnetic_engine_tests")
+    target_sources(magnetic_engine_tests PRIVATE tests/engine_tests.cpp)
+    target_compile_definitions(magnetic_engine_tests PRIVATE JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0)
+    target_link_libraries(magnetic_engine_tests PRIVATE juce::juce_dsp juce::juce_events
+        PUBLIC juce::juce_recommended_config_flags)
+    # plugin processor tests: parameters, state, MIDI, host sync, UI bridge (built without the WebView editor)
+    juce_add_console_app(magnetic_plugin_tests PRODUCT_NAME "magnetic_plugin_tests")
+    target_sources(magnetic_plugin_tests PRIVATE tests/plugin_tests.cpp Source/PluginProcessor.cpp)
+    target_compile_definitions(magnetic_plugin_tests PRIVATE JUCE_USE_CURL=0 JUCE_WEB_BROWSER=0 MAGNETIC_HEADLESS=1
+        JucePlugin_Name="MAGNETIC" JucePlugin_VersionString="${PROJECT_VERSION}")
+    target_link_libraries(magnetic_plugin_tests PRIVATE MagneticUI juce::juce_audio_processors juce::juce_dsp
+        PUBLIC juce::juce_recommended_config_flags)
+    add_test(NAME plugin COMMAND magnetic_plugin_tests ${CMAKE_BINARY_DIR}/plugin-test-report.md)
+    add_test(NAME engine COMMAND magnetic_engine_tests ${CMAKE_SOURCE_DIR}/ui/default_state.json ${CMAKE_BINARY_DIR}/engine-test-report.md)
 endif()

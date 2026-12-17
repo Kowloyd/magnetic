@@ -41,6 +41,14 @@ struct ModFilter
 inline float freqOf (const VCtx& c, float ratio) { return std::min (16000.0f, c.f * ratio); }
 
 //==============================================================================
+/** Noise / hum layer of the SYNTH engines: fades with time constant DECAY x 25 (prototype: LY()). */
+struct Layer
+{
+    float g = 1, k = 1;
+    void start (float decay, float sr) { g = 1; k = std::exp (-1.0f / (std::max (0.01f, decay * 25.0f) * sr)); }
+    inline float next() { const float y = g; g *= k; return y; }
+};
+
 struct Kick
 {
     Osc o, z; ExpRamp oR, zR; Drive d; Env ez, eth, emb, ec;
@@ -103,7 +111,7 @@ struct HiHat
     void init (const VCtx& x)
     {
         const auto& v = *x.v; f = x.f;
-        for (auto& o : os) o.type = 3;
+        for (auto& o : os) o.type = (int) v.wave;
         sq.type = 3; lf.type = 3;
         mg = v.chr * 0.25f; nzG = (1 - v.chr) * 0.8f + 0.6f; hc.start (4); hcG = 0.3f + v.chr * 0.8f;
         bpm.set (Biquad::BP, 9500, 0.9f, 0, x.sr); rmG = 0.3f + v.mod * 0.5f;
@@ -134,7 +142,7 @@ struct NoiseV
         hpw.set (Biquad::HP, 400, 1, 0, x.sr); wnG = 0.35f + v.chr * 0.4f;
         hp2.set (Biquad::HP, 2000, 1, 0, x.sr); lf.type = 3; lfF = 20 + hitRng().uni() * 120 * v.mod; chG = 0.6f + v.chr * 0.8f;
         c.start (1 + hitRng().uni() * 1.5); cG = 0.9f + v.chr * 2.2f;
-        h.type = 2; hF = 50 * std::pow (2.0f, v.pitch / 12); d3.set (3); bph.set (Biquad::BP, 400, 1.2f, 0, x.sr); hG = 0.15f + v.chr * 0.3f;
+        h.type = (int) v.wave; hF = 50 * std::pow (2.0f, v.pitch / 12); d3.set (3); bph.set (Biquad::BP, 400, 1.2f, 0, x.sr); hG = 0.15f + v.chr * 0.3f;
         dOut.set (1.3f + v.mod * 2.5f); e.set (1, v.decay * 2.6f + 0.02f, 0.0002f);
         tr.init (0.6f + v.chr * 0.4f, 1500, 0.0035f, x.sr);
     }
@@ -180,7 +188,7 @@ struct EmBass
     void init (const VCtx& x)
     {
         const auto& v = *x.v; f = x.f;
-        o.type = (int) v.wave; oR.set (f * 2, f, 0.025); o2.type = 3; s.type = 0; sG = v.mod * 0.7f;
+        o.type = (int) v.wave; oR.set (f * 2, f, v.decay * 0.25); o2.type = 3; s.type = 0; sG = v.mod * 0.7f;
         lp.set (Biquad::LP, f * 8, 2, 0, x.sr); bnG = 0.3f + v.chr * 0.4f;
         d.set (1.3f + v.chr * 4); tr.init (0.5f, 1500, 0.0035f, x.sr);
     }
@@ -193,13 +201,13 @@ struct EmBass
 
 struct RadioPulse
 {
-    Osc o1, o2, l; Noise nz; Biquad bp; Crackle c; Transient tr; float f = 0, r2 = 1, amB = 1, lG = 0, lF = 8, nzG = 0, cG = 0;
+    Osc o1, o2, l; Noise nz; Biquad bp; Crackle c; Transient tr; Layer ly; float f = 0, r2 = 1, amB = 1, lG = 0, lF = 8, nzG = 0, cG = 0;
     void init (const VCtx& x)
     {
         const auto& v = *x.v; f = x.f;
         o1.type = (int) v.wave; o2.type = 3; r2 = 1.003f + v.chr * 0.5f;
         amB = 1 - v.mod * 0.5f; l.type = 3; lF = 8 + v.mod * 60; lG = v.mod * 0.5f;
-        bp.set (Biquad::BP, std::min (16000.0f, f * 8), 3, 0, x.sr); nzG = 0.35f + v.mod * 0.6f;
+        bp.set (Biquad::BP, std::min (16000.0f, f * 8), 3, 0, x.sr); nzG = 0.35f + v.mod * 0.6f; ly.start (v.decay, x.sr);
         c.start (1.6); cG = 0.2f + v.chr * 0.5f;
         tr.init (0.6f, 2000, 0.0035f, x.sr);
     }
@@ -207,7 +215,7 @@ struct RadioPulse
     {
         const float am = amB + l.tick (lF, x.sr) * lG;
         float y = (o1.tick (f * det, x.sr) + o2.tick (f * r2 * det, x.sr)) * 0.35f;
-        y += bp (nz()) * nzG + c() * cG;
+        y += bp (nz()) * nzG * ly.next() + c() * cG;
         return y * am + tr.tick (t);
     }
 };
@@ -222,7 +230,7 @@ struct ResMetal
         e.set (1, 0.003f + v.mod * 0.006f, 0.0001f);
         rr[0] = 1; rr[1] = 2.32f + v.chr * 1.5f; rr[2] = 4.17f + v.chr * 3;
         for (int i = 0; i < 3; ++i) rs[i].b.set (Biquad::BP, std::min (16000.0f, f * rr[i]), 60 + v.mod * 200, 0, x.sr);
-        c.type = 3; bpc.b.set (Biquad::BP, f * 3, 4, 0, x.sr); ec.set (0.25f, v.decay * 0.6f + 0.01f, 0.0002f);
+        c.type = (int) v.wave; bpc.b.set (Biquad::BP, f * 3, 4, 0, x.sr); ec.set (0.25f, v.decay * 0.6f + 0.01f, 0.0002f);
         tr.init (0.8f, 3000, 0.002f, x.sr);
     }
     inline float tick (const VCtx& x, double t, float det)
@@ -237,21 +245,21 @@ struct ResMetal
 
 struct EDrone
 {
-    Osc a, b, h, l; Noise dn; Biquad bp, hp; Drive d; Transient tr; float f = 0, dA = 1, dB = 1, amB = 1, lG = 0, dnG = 0;
+    Osc a, b, h, l; Noise dn; Biquad bp, hp; Drive d; Transient tr; Layer ly; float f = 0, dA = 1, dB = 1, amB = 1, lG = 0, dnG = 0;
     void init (const VCtx& x)
     {
         const auto& v = *x.v; f = x.f;
         const float det = v.chr * 20;
-        a.type = b.type = h.type = 2; dA = std::pow (2.0f, -det / 1200); dB = std::pow (2.0f, det / 1200);
+        a.type = b.type = (int) v.wave; h.type = 2; dA = std::pow (2.0f, -det / 1200); dB = std::pow (2.0f, det / 1200);
         amB = 1 - v.mod * 0.6f; l.type = 3; lG = v.mod * 0.6f;
-        bp.set (Biquad::BP, f * 4, 2, 0, x.sr); dnG = 0.4f + v.mod * 0.4f;
+        bp.set (Biquad::BP, f * 4, 2, 0, x.sr); dnG = 0.4f + v.mod * 0.4f; ly.start (v.decay, x.sr);
         d.set (1.5f + v.chr * 2); hp.set (Biquad::HP, f * 0.8f, 1, 0, x.sr);
         tr.init (0.7f, 1500, 0.0035f, x.sr);
     }
     inline float tick (const VCtx& x, double t, float det)
     {
         float m = a.tick (f * dA * det, x.sr) + b.tick (f * dB * det, x.sr) + h.tick (f * 2 * det, x.sr) * 0.3f;
-        m += bp (dn()) * dnG;
+        m += bp (dn()) * dnG * ly.next();
         m *= 0.4f;
         m *= amB + l.tick (100, x.sr) * lG;
         return hp (d (m)) + tr.tick (t);
@@ -282,13 +290,13 @@ struct FmV
 
 struct Experim
 {
-    Osc o, sh; Noise nz; Biquad hp; Fold fold; Transient tr;
+    Osc o, sh; Noise nz; Biquad hp; Fold fold; Transient tr; Layer ly;
     float f = 0, cur = 0, nzG = 0, stepT = 0.05f, chr = 0; double next = 0; int hops = 0;
     void init (const VCtx& x)
     {
         const auto& v = *x.v; f = cur = x.f; chr = v.chr;
-        o.type = 3; sh.type = 3; stepT = 1.0f / (15 + v.chr * 60); next = stepT; hops = 0;
-        hp.set (Biquad::HP, 1500, 1, 0, x.sr); nzG = 0.35f + 0.6f * v.mod;
+        o.type = (int) v.wave; sh.type = 3; stepT = 1.0f / (15 + v.chr * 60); next = stepT; hops = 0;
+        hp.set (Biquad::HP, 1500, 1, 0, x.sr); nzG = 0.35f + 0.6f * v.mod; ly.start (v.decay, x.sr);
         fold.set (1 + v.mod * 4); tr.init (0.7f, 2500, 0.002f, x.sr);
     }
     inline float tick (const VCtx& x, double t, float det)
@@ -298,7 +306,7 @@ struct Experim
             cur = f * std::pow (2.0f, std::floor (hitRng().uni() * 24) * chr / 4);
             next += stepT; ++hops;
         }
-        float y = hp (nz() * sh.tick (1.0 / stepT, x.sr)) * nzG;
+        float y = hp (nz() * sh.tick (1.0 / stepT, x.sr)) * nzG * ly.next();
         y += fold (o.tick (cur * det, x.sr) * 0.6f) * 0.6f;
         return y + tr.tick (t);
     }

@@ -10,6 +10,7 @@ const char* mimeFor (const juce::String& name)
     if (name.endsWithIgnoreCase (".js")) return "text/javascript";
     if (name.endsWithIgnoreCase (".json")) return "application/json";
     if (name.endsWithIgnoreCase (".png")) return "image/png";
+    if (name.endsWithIgnoreCase (".jpg")) return "image/jpeg";
     if (name.endsWithIgnoreCase (".woff2")) return "font/woff2";
     if (name.endsWithIgnoreCase (".svg")) return "image/svg+xml";
     return "application/octet-stream";
@@ -54,7 +55,7 @@ MagneticEditor::MagneticEditor (MagneticProcessor& p)
         .withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
         .withWinWebView2Options (juce::WebBrowserComponent::Options::WinWebView2 {}
                                      .withUserDataFolder (webViewDataFolder())
-                                     .withBackgroundColour (juce::Colour (0xffeceeed))
+                                     .withBackgroundColour (juce::Colour (0xff0b0c0d))
                                      .withStatusBarDisabled())
         .withNativeIntegrationEnabled()
         .withKeepPageLoadedWhenBrowserIsHidden()
@@ -67,14 +68,14 @@ MagneticEditor::MagneticEditor (MagneticProcessor& p)
     web->goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
 
     setResizable (true, true);
-    setResizeLimits (800, 430, 3840, 2160);
+    setResizeLimits (960, 500, 3840, 2000);
     setSize (proc.editorW, proc.editorH);
     startTimerHz (30);
 }
 
 MagneticEditor::~MagneticEditor() { stopTimer(); }
 
-void MagneticEditor::paint (juce::Graphics& g) { g.fillAll (juce::Colour (0xffeceeed)); }
+void MagneticEditor::paint (juce::Graphics& g) { g.fillAll (juce::Colour (0xff0b0c0d)); }
 
 void MagneticEditor::resized()
 {
@@ -141,6 +142,7 @@ void MagneticEditor::timerCallback()
     o->setProperty ("tick", (juce::int64) m.tick);
     o->setProperty ("bpm", m.bpm);
     o->setProperty ("host", m.host ? 1 : 0);
+    o->setProperty ("ht", m.hostTempo ? 1 : 0);   // the DAW dictates the tempo: the GUI shows it and locks tempo editing
     o->setProperty ("fl", m.flash);
     juce::Array<juce::var> sc, pk;
     for (int c = 0; c < 6; ++c)

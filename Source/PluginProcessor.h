@@ -47,14 +47,14 @@ public:
     void storeSet (const juce::String& key, const juce::var& value);
     juce::Array<juce::var> drainMidiForUi();
 
-    struct Meter { bool playing; long tick; double bpm; bool host; int flash; };
+    struct Meter { bool playing; long tick; double bpm; bool host; int flash; bool hostTempo; };
     Meter getMeter();
     void getScope (int ch, int* out128, int& peak);
     void getMasterPeaks (int& l, int& r);
 
     /** Bumped when the DAW loads a state, so an open editor reloads it. */
     std::atomic<int> stateGeneration { 0 };
-    int editorW = 1320, editorH = 712;
+    int editorW = 1600, editorH = 834;   // GUI is laid out at 1920 x 1000 and scales to the window
 
     juce::AudioProcessorValueTreeState apvts;
 
@@ -84,7 +84,7 @@ private:
     std::array<juce::uint32, 256> midiBuf;
 
     std::atomic<bool> internalRun { false };
-    std::atomic<bool> stPlaying { false }, stHost { false };
+    std::atomic<bool> stPlaying { false }, stHost { false }, stHostTempo { false };
     std::atomic<long> stTick { -1 };
     std::atomic<double> stBpm { 120 };
     std::atomic<int> flashBits { 0 };

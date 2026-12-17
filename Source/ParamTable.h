@@ -310,7 +310,6 @@ inline constexpr ParamDef kParams[] = {
   { "fx_dst_mix", "Distortion Mix", "mix", PK::fx, -1, -1, 2, 0.0f, 1.0f, 0.0f, 0.0f, false, 0, "" },
   { "fx_dst_lc", "Distortion Low cut", "lc", PK::fx, -1, -1, 2, 20.0f, 2000.0f, 0.0f, 0.0f, true, 0, "" },
   { "fx_dst_hc", "Distortion High cut", "hc", PK::fx, -1, -1, 2, 1000.0f, 20000.0f, 0.0f, 0.0f, true, 0, "" },
-  { "fx_dst_wid", "Distortion Width", "wid", PK::fx, -1, -1, 2, 0.0f, 2.0f, 0.0f, 0.0f, false, 0, "" },
   { "fx_dst_on", "Distortion On", "on", PK::fx, -1, -1, 2, 0.0f, 1.0f, 1.0f, 0.0f, false, 0, "" },
   { "fx_dst_drive", "Distortion Drive", "drive", PK::fx, -1, -1, 2, 0.0f, 1.0f, 0.0f, 0.0f, false, 0, "" },
   { "fx_dst_tone", "Distortion Tone", "tone", PK::fx, -1, -1, 2, 500.0f, 18000.0f, 0.0f, 0.0f, true, 0, "" },
@@ -338,5 +337,5 @@ inline constexpr ParamDef kParams[] = {
   { "fx_glt_fb", "Glitch Feedback", "fb", PK::fx, -1, -1, 3, 0.0f, 0.95f, 0.0f, 0.0f, false, 0, "" },
   { "route_chain", "FX Chain", "chain", PK::route, -1, -1, -1, 0.0f, 1.0f, 1.0f, 0.0f, false, 0, "" },
 };
-inline constexpr int kNumParams = 333;
+inline constexpr int kNumParams = 332;
 }

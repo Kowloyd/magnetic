@@ -4,178 +4,204 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MAGNETIC Rhythm Designer</title>
-<meta name="claude:search" content="Interactive GUI prototype of MAGNETIC, a six-voice electromagnetic drum machine instrument by fiftyONE3, laid out like a white 19-inch rack unit with black knobs and faders and teal lettering. Each channel is its own synth with VCO, ADSR, filters, LFO, EQ and four effect sends; below sits a 16/32/64-step sequencer with per-step velocity, pitch and gate. A pop-up FX window holds reverb, delay, distortion and glitch send effects with presets, plus 20 factory presets, user slots and a RANDOM button. Similar to a VST plugin or hardware groovebox.">
+<meta name="claude:search" content="Interactive GUI prototype of MAGNETIC, a six-voice electromagnetic drum machine instrument by fiftyONE3, built like six Eurorack-style brushed dark-metal modules and a master module in a dark walnut case, with red and charcoal knobs and warm ivory illuminated buttons. Each channel is its own synth with VCO, ADSR, filters, LFO, EQ and four effect sends; a floating SEQ window holds the 16/32/64-step sequencer with per-step velocity, pitch and gate. A floating FX window holds reverb, delay, distortion and glitch send effects with presets, plus 20 factory presets, user slots and a RANDOM button. Similar to a VST plugin or hardware groovebox.">
 <link rel="stylesheet" href="fonts.css">
 <style>
 /*
-VOICE: precise, industrial, quiet confidence of a studio rack instrument.
-IDEA: an anthracite 6U 19-inch rack unit — the page behaves like the hardware faceplate itself.
-PICTURE: the instrument is the picture: knobs, faders, live scopes, the magnet field-line logo.
-COLOUR and TYPE: anthracite panel; white, grey, pearl and cashmere lettering and controls; white-coffee (café au lait) for values, LEDs and active states; Barlow Semi Condensed bold throughout.
-LAYOUT: rack ears, header bar, six channel strips + master, sequencer with logo bottom-left; FX opens as an overlay.
+VOICE: precise, industrial, warm: a premium piece of physical electronic hardware.
+IDEA: six Eurorack-style modules and a master module in a dark-walnut case; the page behaves like the instrument itself.
+PICTURE: the instrument is the picture: brushed dark-aluminium panels with screws and engraved lettering, red and charcoal knobs, live scopes.
+COLOUR and TYPE: dark brushed metal (ui/tex/metal.jpg), dark walnut cheeks (ui/tex/wood.jpg), warm ivory illuminated buttons that glow amber-white when on,
+ charcoal knobs for sound parameters, deep red for sends and master, red for module volume; Barlow Semi Condensed bold throughout.
+LAYOUT: header bar (presets, display, SEQ / FX / MIDI, zoom), six channel modules + master module; FX, SEQUENCER and dialogs float above.
 */
-:root{color-scheme:dark;--bg:#151617;--ink:#f4f2ee;
---pw:#2a2d30;--ln:#43474c;--t:#e9e4da;--k:#ffffff;--bd:#5d6267;--cu:#cdb79a;--mut:#9a9ea3;
---or:#c4a07a;--or2:#dcc3a4;--pearl:#e9e4da;--cash:#cdb79a;--grey:#8e9297;--well:#1e2023;--btn:#3a3e42;--btnh:#464a4f}
+:root{color-scheme:dark;--bg:#0b0c0d;--ink:#e8e3d8;--t:#d8d2c6;--k:#f4efe4;--mut:#9b978f;--grey:#8b8780;--ln:#3a3c40;--groove:#1a1b1d;
+--cream:#efe5cc;--cream2:#e2d5b6;--lit:#fff7e2;--amber:#ffc978;--glow:rgba(255,196,110,.55);--red:#a3201b;--red2:#c9302a;--arc:#e9b866;--well:#0f1011;--lcd:#ffd99a}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 13px/1.3 "Barlow Semi Condensed",system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit}
 #stage{position:fixed;inset:0;overflow:auto;display:flex}
 #sz{margin:auto;flex:none;position:relative}
-#rack{position:absolute;left:0;top:0;width:1760px;height:930px;transform-origin:0 0;background:var(--pw);border-radius:5px;
- box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 -2px 0 #1f2124 inset,0 30px 60px -20px rgba(0,0,0,.7),0 4px 10px rgba(0,0,0,.4);color:var(--t);user-select:none;-webkit-user-select:none}
-.ear{position:absolute;top:0;bottom:0;width:34px;background:linear-gradient(90deg,#222528,#2f3236 40%,#1f2225);display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:26px 0}
-.ear.l{left:0;border-right:1px solid #17191b;border-radius:5px 0 0 5px}.ear.r{right:0;border-left:1px solid #17191b;border-radius:0 5px 5px 0}
-.ear i{width:13px;height:20px;border-radius:7px;background:radial-gradient(circle at 50% 40%,#8a8e93,#34373a);box-shadow:0 1px 0 rgba(255,255,255,.12)}
-.pn{position:absolute;left:34px;right:34px;top:0;bottom:0;padding:14px 18px}
+#rack{position:absolute;left:0;top:0;width:1920px;height:1000px;transform-origin:0 0;background:#0d0e0f;border-radius:9px;
+ box-shadow:0 30px 70px -20px rgba(0,0,0,.85),0 4px 12px rgba(0,0,0,.6);color:var(--t);user-select:none;-webkit-user-select:none}
+/* wooden cheeks */
+.cheek{position:absolute;top:0;bottom:0;width:44px;background:#2a1a11 url(tex/wood.jpg) center/100% auto repeat-y;box-shadow:inset 0 0 0 1px rgba(0,0,0,.55),inset 6px 0 10px -6px rgba(255,220,180,.12),inset -8px 0 12px -6px rgba(0,0,0,.6)}
+.cheek.l{left:0;border-radius:9px 0 0 9px}.cheek.r{right:0;border-radius:0 9px 9px 0;transform:scaleX(-1)}
+.pn{position:absolute;left:44px;right:44px;top:0;bottom:0;padding:12px 10px 14px;background:linear-gradient(#141516,#0c0d0e)}
+/* brushed metal panels */
+.metal{background:#25272a url(tex/metal.jpg) 0 0/512px 512px repeat;border-radius:4px;position:relative;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(0,0,0,.6),inset 1px 0 0 rgba(255,255,255,.05),inset -1px 0 0 rgba(0,0,0,.45),0 3px 8px rgba(0,0,0,.65)}
+.metal::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(170deg,rgba(255,255,255,.07),rgba(255,255,255,0) 35%,rgba(0,0,0,.18))}
+.scr{position:absolute;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#c9ccd0,#7d8186 45%,#3b3e42 80%);box-shadow:0 1px 1px rgba(0,0,0,.8),inset 0 0 0 .5px rgba(0,0,0,.6);pointer-events:none}
+.scr::after{content:"";position:absolute;left:1.5px;right:1.5px;top:4.6px;height:1.8px;background:#2a2c2f;border-radius:1px;transform:rotate(var(--r,35deg))}
+.scr.tl{left:8px;top:7px}.scr.tr{right:8px;top:7px;--r:-20deg}.scr.bl{left:8px;bottom:7px;--r:70deg}.scr.br{right:8px;bottom:7px;--r:10deg}
+.eng-t,.sec span,.kn span,.lb,.flab{color:var(--t);text-shadow:0 -1px 0 rgba(0,0,0,.75),0 1px 0 rgba(255,255,255,.07)}
 /* header */
-.hd{height:54px;display:flex;align-items:center;gap:10px;border-bottom:1.5px solid var(--bd);padding-bottom:10px}
-.pre{display:flex;gap:6px;align-items:center}
-.pname{width:250px;height:34px;border:1.5px solid var(--bd);border-radius:3px;background:var(--well);display:flex;align-items:center;gap:10px;padding:0 12px;cursor:pointer;text-align:left}
-.pname small{font-weight:700;font-size:11px;color:var(--cu)}.pname b{font-weight:700;font-size:14px;color:var(--k);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lcd{flex:1;max-width:520px;margin:0 auto;height:34px;border:1.5px solid var(--bd);border-radius:3px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;background:#141517;color:var(--or2);box-shadow:inset 0 2px 6px rgba(0,0,0,.6)}
-.lcd span:first-child{font-weight:700;font-size:12px}.lcd span:last-child{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
-.rt{display:flex;gap:14px;align-items:center}.zm{display:flex;gap:4px}
-.b{height:24px;min-width:24px;padding:0 9px;border:1.4px solid var(--bd);border-radius:3px;background:var(--btn);color:var(--pearl);font-weight:700;font-size:12px;letter-spacing:.03em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.b:hover{background:var(--btnh)}.b:active{transform:translateY(1px)}
-.b.on,.b.blk{background:var(--or);border-color:var(--or);color:#1d1f21}.b.blk:hover{background:var(--or2)}
-.b.ic{padding:0;width:26px;font-size:12px}
-.b:focus-visible,.pname:focus-visible,.kn:focus-visible,.fd:focus-visible,.cell:focus-visible{outline:2px solid var(--or);outline-offset:2px}
-.fxb{height:34px;padding:0 16px;font-size:13px}
-.cfx{display:flex;flex-direction:column;justify-content:center;gap:4px;margin-left:3px}.cfx .b{height:19px;width:60px;font-size:10px;padding:0 5px;justify-content:flex-start}
-.kn{position:relative}#midib.learn{background:var(--cash);color:#1d1f21;border-color:var(--cash)}
-body.learn .kn,body.learn .fd,body.learn .num,body.learn #rack button:not(#midib),body.learn [data-pad]{outline:1px dashed var(--cu);outline-offset:1px}body.learn .lsel{outline:2.5px solid var(--cu)!important}
-body.learn [data-cc]{position:relative}body.learn [data-cc]::after{content:attr(data-cc);position:absolute;left:50%;top:-7px;transform:translateX(-50%);background:var(--cash);color:#1d1f21;font-size:9px;font-weight:800;padding:0 3px;border-radius:2px;white-space:nowrap;z-index:3;pointer-events:none;line-height:1.3}
-.mlist{max-height:300px;overflow:auto;border:1px solid var(--ln);border-radius:3px}.mrow{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid var(--ln);font-size:12.5px}.mrow span{width:130px;color:var(--cu);font-weight:700}.mrow b{flex:1;color:var(--k)}
+.hd{height:62px;display:flex;align-items:center;gap:12px;padding:0 26px}
+.pre{display:flex;gap:7px;align-items:center}
+.pname{width:270px;height:38px;border:1px solid #000;border-radius:4px;background:var(--well);display:flex;align-items:center;gap:10px;padding:0 12px;cursor:pointer;text-align:left;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.08)}
+.pname small{font-weight:700;font-size:11px;color:var(--amber)}.pname b{font-weight:700;font-size:15px;color:var(--lcd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd{flex:1;max-width:560px;margin:0 auto;height:38px;border:1px solid #000;border-radius:4px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 16px;
+ background:radial-gradient(ellipse at 50% 0,#1d1a14,#0b0a08 70%);color:var(--lcd);text-shadow:0 0 6px rgba(255,200,120,.45);box-shadow:inset 0 2px 8px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.08)}
+.lcd span:first-child{font-weight:700;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lcd span:last-child{font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rt{display:flex;gap:10px;align-items:center}.zm{display:flex;gap:5px;margin-left:8px}
+/* illuminated ivory buttons */
+.b{height:26px;min-width:26px;padding:0 10px;border:1px solid #6f6553;border-radius:4px;color:#3b342a;font-weight:800;font-size:12px;letter-spacing:.04em;cursor:pointer;
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;position:relative;
+ background:linear-gradient(#ece2c8,#d6c8a8);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 3px rgba(120,100,70,.35),0 2px 3px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.35)}
+.b:hover{background:linear-gradient(#f3eacf,#ddd0b0)}.b:active{transform:translateY(1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 1px 1px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.35)}
+.b.on{color:#4a300b;border-color:#c99a52;background:radial-gradient(ellipse at 50% 45%,#fffdf6 0,#fff1cf 45%,#ffd995 100%);
+ box-shadow:0 0 12px 2px var(--glow),0 0 3px rgba(255,230,170,.9),inset 0 0 6px rgba(255,255,255,.9),0 0 0 1px rgba(0,0,0,.35)}
+.b.blk{color:#5a1210;border-color:#7d1914;background:linear-gradient(#f0dcc0,#dcbc98)}.b.blk:hover{background:linear-gradient(#f6e4c8,#e3c4a0)}
+.b.ic{padding:0;width:28px;font-size:12px}
+.b:focus-visible,.pname:focus-visible,.kn:focus-visible,.num:focus-visible,.cell:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.fxb{height:38px;padding:0 16px;font-size:14px}
+.led{width:7px;height:7px;border-radius:50%;background:#5a4c38;flex:none;box-shadow:inset 0 1px 1px rgba(0,0,0,.6)}
+.on .led,.led.on{background:#ffb347;box-shadow:0 0 6px #ffae3a,0 0 2px #fff0c8}
+.b .led{background:#b9a888}.b.on .led,.b .led.on{background:#ff9c1e;box-shadow:0 0 6px #ff9c1e}
+#midib.learn{background:linear-gradient(#ffe2a6,#f3c46f);border-color:#a8742a}
+body.learn .kn,body.learn .num,body.learn #rack button:not(#midib),body.learn [data-pad]{outline:1px dashed var(--amber);outline-offset:1px}body.learn .lsel{outline:2.5px solid var(--amber)!important}
+body.learn [data-cc]{position:relative}body.learn [data-cc]::after{content:attr(data-cc);position:absolute;left:50%;top:-7px;transform:translateX(-50%);background:var(--amber);color:#1d1f21;font-size:9px;font-weight:800;padding:0 3px;border-radius:2px;white-space:nowrap;z-index:3;pointer-events:none;line-height:1.3}
+.mlist{max-height:300px;overflow:auto;border:1px solid var(--ln);border-radius:3px;background:var(--well)}.mrow{display:flex;align-items:center;gap:8px;padding:5px 8px;border-bottom:1px solid var(--ln);font-size:12.5px}.mrow span{width:130px;color:var(--amber);font-weight:700}.mrow b{flex:1;color:var(--k)}
 .mst{font-size:13px;color:var(--k);line-height:1.45;font-weight:500}.mst li{margin-bottom:3px}
-.led{width:7px;height:7px;border-radius:50%;background:#55595e;flex:none;box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
-.on .led,.led.on{background:var(--or2);box-shadow:0 0 5px rgba(220,195,164,.7)}
-.b.on .led{background:#fffaf2;box-shadow:0 0 4px #fffaf2}
-/* strips */
-.mid{display:flex;gap:6px;height:486px;margin-top:12px}
-.st{width:233px;flex:none;border:1px solid var(--ln);border-radius:4px;padding:8px 8px 6px;display:flex;flex-direction:column;background:linear-gradient(#34383c,#2d3034)}
-.sh{display:flex;align-items:center;gap:7px;height:24px;cursor:pointer}
-.sh small{font-weight:700;font-size:10px;color:var(--cu)}.sh b{font-size:20px;font-weight:800;letter-spacing:.04em;color:var(--k)}
-.sh .led{margin-left:6px}.sh .rndc{margin-left:auto;height:20px;font-size:10.5px;padding:0 7px}
-.desc{height:44px;font-size:10px;line-height:1.35;color:var(--grey);padding-top:3px}
-.eng{height:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding-top:2px}
-.eng .b{height:19px;font-size:10.5px;padding:0 2px}
-canvas.sc{width:100%;height:28px;border-radius:3px;background:var(--well);box-shadow:inset 0 1px 3px rgba(0,0,0,.5);display:block;margin:2px 0 4px}
-.body{display:flex;gap:4px;flex:1}
-.kgrid{flex:1}
-.sec{font-size:10.5px;letter-spacing:.04em;font-weight:700;color:var(--cash);border-top:1px solid var(--ln);padding-top:2px;margin-top:2px;display:flex;justify-content:space-between}
-.row{display:flex;justify-content:flex-start}
-.kn{width:37px;display:flex;flex-direction:column;align-items:center;cursor:ns-resize;touch-action:none}
-.kn svg{width:31px;height:31px;display:block}
-.kn span{font-size:9.5px;font-weight:700;letter-spacing:.02em;line-height:1;margin-top:-1px;white-space:nowrap}
-.kn .tr{fill:none;stroke:#4a4e53;stroke-width:2.4;stroke-linecap:round}
-.kn .va{fill:none;stroke:var(--or);stroke-width:2.6;stroke-linecap:round}
-.kn .sk{fill:url(#kg)}.kn .in{stroke:#26292c;stroke-width:2.2;stroke-linecap:round}
-.kn:hover .sk{filter:brightness(1.06)}
-.kn.l{width:80px}.kn.l svg{width:48px;height:48px}.kn.l span{font-size:10.5px;margin-top:1px}
-.kn.s{width:40px}.kn.s svg{width:26px;height:26px}.kn.s span{display:none}
-.fcol{width:34px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.fcol .b{width:30px;min-width:0;padding:0;height:20px}
-.fwrap{flex:1;display:flex;gap:3px;width:100%;justify-content:center;padding-top:4px}
-.fd{position:relative;width:24px;height:100%;cursor:ns-resize;touch-action:none}
-.fd::before{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:4px;margin-left:-2px;background:#16181a;border-radius:2px;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
-.fd::after{content:"";position:absolute;left:0;right:0;top:6px;bottom:6px;background:repeating-linear-gradient(#4c5055 0 1px,transparent 1px 14px);mask:linear-gradient(90deg,#000 4px,transparent 4px calc(100% - 4px),#000 calc(100% - 4px))}
-.fd i{position:absolute;left:0;width:24px;height:13px;border-radius:2px;background:linear-gradient(#f6f2ea,#d2cabd 60%);box-shadow:0 2px 4px rgba(0,0,0,.6);z-index:1}
-.fd i::after{content:"";position:absolute;left:3px;right:3px;top:6px;height:1.5px;background:var(--or)}
-.mt{width:5px;height:100%;background:var(--well);border-radius:2px;position:relative;overflow:hidden;margin:6px 0}
-.mt b{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#d8a48a,var(--or) 18%,var(--pearl))}
-.flab{font-size:10px;font-weight:700}
-/* master */
-.ms{flex:1;border:1.5px solid var(--bd);border-radius:4px;padding:8px 10px;display:flex;gap:8px;background:linear-gradient(#33373b,#2c2f33)}
-.ms .left{flex:1;display:flex;flex-direction:column}
-.tp{display:flex;gap:6px;margin:6px 0}.tp .b{flex:1;height:34px;font-size:12px}
-.bpm{display:flex;align-items:center;gap:5px;margin-bottom:4px}.bpm .b{padding:0 6px;height:26px}
-.num{font-size:30px;font-weight:800;color:var(--k);cursor:ns-resize;touch-action:none;font-variant-numeric:tabular-nums;flex:none;line-height:1}
-.bpm span{font-size:10px;font-weight:700;margin-right:auto}
-.fxon{display:grid;grid-template-columns:1fr;gap:4px;padding:4px 0}.fxon .b{justify-content:flex-start}
-.ms .fcol{width:46px}.ms .row{gap:6px}.ms .fd{width:28px}.ms .fd i{width:28px;height:15px}
-/* bottom */
-.bot{display:flex;gap:6px;height:322px;margin-top:12px}
-.logo{width:233px;flex:none;display:flex;flex-direction:column;justify-content:flex-end;padding:0 4px 2px}
-.lw{width:218px}.lw .rd,.lw .mg{display:inline-block;position:relative;top:-8px}.logo .rd{font-size:19px;font-weight:700;color:var(--cash);white-space:nowrap;line-height:1}
-.logo .mg{font-size:52px;font-weight:800;color:var(--k);line-height:.9;margin-top:4px;white-space:nowrap}
-.lgi{display:block;width:100%;height:auto;margin-top:10px;filter:invert(1) sepia(.18) brightness(.95)}
-.logo .fo{font-size:26px;font-weight:700;color:var(--k);margin-top:10px;line-height:1}.logo .fo sup{color:var(--or);font-weight:800;font-size:.75em}
-.logo .tag{font-size:10px;color:var(--grey);margin-top:auto;padding-bottom:12px;line-height:1.4}
-.seq{flex:1;border:1px solid var(--ln);border-radius:4px;padding:8px 10px;display:flex;gap:12px;background:linear-gradient(#313438,#2b2e32)}.sqm{flex:1;display:flex;flex-direction:column}
-.patp{width:232px;flex:none;border-left:1.5px solid var(--bd);padding-left:12px;display:flex;flex-direction:column}
-.pph{display:flex;align-items:baseline;gap:8px;height:28px}.pph b{font-size:15px;font-weight:800;color:var(--k)}.pph span{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:2px 0 8px}
-.pp{height:38px;border:1.4px solid var(--bd);border-radius:3px;background:var(--btn);color:var(--pearl);font-weight:800;font-size:14px;cursor:pointer}.pp:hover{background:var(--btnh)}
-.pp.f{background:var(--pearl);border-color:var(--pearl);color:#2a2d30}.pp.f:hover{background:#f3efe7}.pp.cur{box-shadow:0 0 0 2.5px var(--or)}.pp.arm{border-color:var(--or);border-style:dashed}
-.pbtn{display:grid;grid-template-columns:1fr 1fr;gap:5px}.pbtn .b{height:28px}.pmsg{font-size:11px;color:var(--grey);margin-top:7px;line-height:1.3;min-height:28px}
-.stb{display:flex;align-items:center;gap:6px;height:30px;margin-bottom:4px}
-.stb .lb{font-size:10px;font-weight:700;margin:0 2px 0 8px}.stb .lb:first-child{margin-left:0;font-size:13px;font-weight:800;color:var(--k)}
-.stb .hint{margin-left:auto;font-size:11px;color:var(--grey);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.lanes{flex:1;display:flex;flex-direction:column;gap:4px;touch-action:none}
-.lane{flex:1;display:flex;gap:8px;align-items:stretch}
-.lh{width:214px;display:flex;align-items:center;gap:5px;border-radius:3px;padding:0 4px;cursor:pointer}
-.lh.sel{background:#3d4146}
-.lh b{font-size:13px;font-weight:800;width:62px;white-space:nowrap;color:var(--k)}.lh small{color:var(--cu);font-weight:700;font-size:9.5px;width:14px}
-.lh .len{width:20px;text-align:center;font-weight:800;font-size:11px;color:var(--k);font-variant-numeric:tabular-nums}
-.lh .b{height:20px;min-width:20px;width:20px;padding:0;font-size:9px}
-.cells{flex:1;display:grid;gap:3px}
-.cell{position:relative;border-radius:2px;background:#3a3e42;border:1px solid #474b50;cursor:pointer;overflow:hidden}
-.cell.q{background:#33363a}
-.cell.on{background:var(--pearl);border-color:var(--pearl)}
-.cell.x{opacity:.28}
-.cell.ph{box-shadow:0 0 0 2px var(--or2);z-index:1}
-.cell i{position:absolute;left:2px;right:2px;bottom:2px;background:var(--grey);border-radius:1px}
-.cell.on i{background:var(--or)}
-.cell em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:800;color:#fff;mix-blend-mode:difference}
-.nums{display:grid;gap:3px;margin-left:222px;font-size:8.5px;font-weight:700;color:var(--grey);height:12px}
-.nums span{text-align:center}
-/* FX window */
-.fxw{position:absolute;left:18px;right:18px;top:80px;height:486px;background:#2c2f33;border:1.5px solid var(--bd);border-radius:5px;z-index:20;box-shadow:0 24px 50px -10px rgba(0,0,0,.8);padding:10px 14px;display:flex;flex-direction:column}
-.fxw[hidden],.dlg[hidden]{display:none}
-.fxh{display:flex;align-items:center;gap:8px;height:30px;border-bottom:1px solid var(--ln);padding-bottom:8px}
-.fxh h2{margin:0 10px 0 0;font-size:18px;font-weight:800;color:var(--k)}
-.fxh .lb{font-size:10px;font-weight:700;margin-left:10px}
-.chip{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;border:1px solid var(--ln);border-radius:3px;padding:2px 2px 2px 7px;height:24px}
-.chip .b{height:18px;min-width:18px;width:18px;font-size:9px;padding:0}
+/* knobs */
+.kn{position:relative;width:47px;display:flex;flex-direction:column;align-items:center;cursor:ns-resize;touch-action:none}
+.kn svg{width:44px;height:44px;display:block;overflow:visible;filter:drop-shadow(0 3px 2px rgba(0,0,0,.7))}
+.kn span{font-size:10.5px;font-weight:800;letter-spacing:.04em;line-height:1;margin-top:3px;white-space:nowrap}
+.kn .tr{fill:none;stroke:#08090a;stroke-width:2.6;stroke-linecap:round}
+.kn .va{fill:none;stroke:var(--arc);stroke-width:2.6;stroke-linecap:round;filter:drop-shadow(0 0 2px rgba(255,190,90,.6))}
+.kn .sk{fill:url(#kgS)}.kn .cap{fill:url(#kgC)}.kn .rim{fill:none;stroke:rgba(255,255,255,.16);stroke-width:.6}
+.kn .in{stroke:#f6ecd6;stroke-width:2.2;stroke-linecap:round}
+.kn.red .sk{fill:url(#krS)}.kn.red .cap{fill:url(#krC)}.kn.vol .sk{fill:url(#kvS)}.kn.vol .cap{fill:url(#kvC)}
+.kn:hover .cap{filter:brightness(1.12)}
+.kn.vol{width:76px}.kn.vol svg{width:62px;height:62px}.kn.vol span{font-size:11.5px;margin-top:4px}
+.kn.m{width:84px}.kn.m svg{width:56px;height:56px}.kn.m span{font-size:11.5px;margin-top:4px}
+.kn.big{width:110px}.kn.big svg{width:84px;height:84px}.kn.big span{font-size:13px;margin-top:5px;letter-spacing:.08em}
+.kn.l{width:84px}.kn.l svg{width:52px;height:52px}.kn.l span{font-size:11px;margin-top:4px}
+.kn.s{width:44px}.kn.s svg{width:30px;height:30px}.kn.s span{display:none}
+/* channel modules */
+.mid{display:flex;gap:8px;height:902px;margin-top:10px}
+.st{flex:1;padding:22px 11px 22px;display:flex;flex-direction:column}
+.sh{display:flex;align-items:center;gap:8px;height:30px;cursor:pointer;flex:none}
+.sh small{font-weight:800;font-size:11px;color:var(--amber);opacity:.85}.sh b{font-size:24px;font-weight:800;letter-spacing:.06em;color:var(--k);text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.12)}
+.sh .rndc{margin-left:auto;height:22px;font-size:10.5px;padding:0 8px}.sh .led{margin-left:2px}
+.desc{height:52px;font-size:11px;line-height:1.35;color:var(--mut);padding-top:4px;flex:none;font-weight:600}
+.eng{height:52px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding-top:4px;flex:none}
+.eng .b{height:21px;font-size:10px;padding:0 2px;letter-spacing:.02em}
+canvas.sc{width:100%;height:50px;border-radius:4px;background:var(--well);box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 1px 0 rgba(255,255,255,.08);display:block;margin:6px 0 4px;flex:none}
+.kgrid{flex:1;display:flex;flex-direction:column;justify-content:space-around}
+.sec{font-size:10.5px;letter-spacing:.12em;font-weight:800;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.sec::after{content:"";flex:1;height:2px;background:var(--groove);box-shadow:0 1px 0 rgba(255,255,255,.07)}
+.row{display:flex;justify-content:space-between}.row.k4{padding:0 23px}
+.vbar{flex:none;display:flex;align-items:center;justify-content:space-between;border-top:2px solid var(--groove);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);padding:10px 4px 0;height:104px}
+.ms2{display:flex;flex-direction:column;gap:7px}.ms2 .b{width:34px;height:26px;padding:0}
+.mt{width:7px;height:76px;background:var(--well);border-radius:3px;position:relative;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.07)}
+.mt b{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#ff5a3c,#ffc56b 22%,#f2e3c0)}
+.mts{display:flex;gap:4px}
+/* master module */
+.ms{width:316px;flex:none;padding:22px 16px 22px;display:flex;flex-direction:column}
+.ms .sh{cursor:default}
+.msec{margin-top:12px}
+.tp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 2px}.tp .b{height:40px;font-size:14px}
+.tempo{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:6px 10px;align-items:center;margin-top:12px}
+.tempo .num{grid-row:span 2;height:66px;border:1px solid #000;border-radius:5px;background:radial-gradient(ellipse at 50% 0,#1d1a14,#0b0a08 70%);box-shadow:inset 0 2px 8px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.08);
+ display:flex;align-items:baseline;justify-content:center;gap:6px;padding-top:8px;cursor:ns-resize;touch-action:none;color:var(--lcd);text-shadow:0 0 8px rgba(255,200,120,.5)}
+.num .v{font-size:44px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}.num .u{font-size:12px;font-weight:800;letter-spacing:.1em;color:var(--amber)}
+.num.ext .u{color:#9fd3ff}.num input{width:110px;height:46px;border:0;outline:2px solid var(--amber);border-radius:3px;background:#000;color:var(--lcd);font:800 40px "Barlow Semi Condensed",sans-serif;text-align:center;padding:0}
+.num input.bad{outline-color:#ff5a3c}
+.tempo .b{height:30px;width:72px}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;justify-items:center;row-gap:10px;margin-top:4px}
+.limr{display:flex;justify-content:center;margin-top:8px}.limr .b{width:120px}
+.fxon{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.fxon .b{height:28px}
+.volr{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:6px}.volr .mt{height:96px;width:8px}
+.brand{margin-top:auto;padding-top:14px;border-top:2px solid var(--groove);display:flex;flex-direction:column;align-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.brand .rd{font-size:15px;font-weight:700;color:var(--cream2);white-space:nowrap;line-height:1;letter-spacing:.42em;margin-right:-.42em}
+.brand .mg{font-size:50px;font-weight:800;color:var(--k);line-height:.95;margin-top:5px;letter-spacing:.02em;text-shadow:0 -1px 0 rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.12)}
+.brand .lgi{display:block;width:150px;height:auto;margin-top:8px;filter:invert(1) sepia(.35) brightness(.92);opacity:.92}
+.brand .fo{font-size:22px;font-weight:700;color:var(--k);margin-top:6px;line-height:1}.brand .fo sup{color:var(--red2);font-weight:800;font-size:.75em}
+/* floating panels (FX, SEQUENCER) */
+.fl{position:absolute;z-index:20;padding:22px 26px 20px;display:flex;flex-direction:column;box-shadow:0 30px 60px -10px rgba(0,0,0,.9),0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.13)}
+.fl[hidden],.dlg[hidden]{display:none}
+.flh{display:flex;align-items:center;gap:8px;height:32px;border-bottom:2px solid var(--groove);padding-bottom:8px;box-shadow:0 1px 0 rgba(255,255,255,.06);cursor:move;flex:none}
+.flh h2{margin:0 12px 0 0;font-size:20px;font-weight:800;color:var(--k);letter-spacing:.06em}
+.lb{font-size:10.5px;font-weight:800;letter-spacing:.08em;margin-left:10px}
+.flh .x{margin-left:auto}
+.fxw{left:58px;right:58px;top:86px;height:556px}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;border:1px solid #000;border-radius:3px;padding:2px 2px 2px 7px;height:26px;background:var(--well);color:var(--lcd)}
+.chip .b{height:20px;min-width:20px;width:20px;font-size:9px;padding:0}
 .chip.dim{opacity:.35}
-.fxg{flex:1;display:flex;gap:10px;padding-top:10px}
-.mx{width:218px;flex:none;border-right:1px solid var(--ln);padding-right:10px}
-.mx h3,.fc h3{margin:0;font-size:13px;font-weight:800;color:var(--k);display:flex;align-items:center;gap:8px;height:24px}
-.mxr{display:flex;align-items:center;height:42px}.mxr b{width:56px;font-size:9.5px;font-weight:800;white-space:nowrap}
-.mxh{display:flex;margin-left:56px;font-size:9px;font-weight:700}.mxh span{width:40px;text-align:center}
-.fc{flex:1;border-right:1px solid var(--ln);padding-right:8px;display:flex;flex-direction:column}.fc:last-child{border:0}
+.fxg{flex:1;display:flex;gap:12px;padding-top:12px}
+.mx{width:226px;flex:none;border-right:2px solid var(--groove);padding-right:12px}
+.mx h3,.fc h3{margin:0;font-size:14px;font-weight:800;color:var(--k);display:flex;align-items:center;gap:8px;height:28px;letter-spacing:.06em}
+.mxr{display:flex;align-items:center;height:56px}.mxr b{width:58px;font-size:10px;font-weight:800;white-space:nowrap;color:var(--t)}
+.mxh{display:flex;margin-left:58px;font-size:9.5px;font-weight:800;color:var(--t)}.mxh span{width:42px;text-align:center}
+.fc{flex:1;border-right:2px solid var(--groove);padding-right:10px;display:flex;flex-direction:column}.fc:last-child{border:0}
 .fc h3 .b{margin-left:auto}
-.fps{display:flex;gap:3px;margin:6px 0 4px}.fps .b{flex:1;font-size:8.5px;padding:0 3px}
-.fk{display:grid;grid-template-columns:repeat(4,1fr);row-gap:16px;margin-top:8px;justify-items:center}
-.ftg{display:flex;gap:4px;margin-top:6px}
-.fnote{font-size:9.5px;color:var(--grey);margin-top:auto;line-height:1.35}
+.fps{display:flex;gap:4px;margin:8px 0 4px}.fps .b{flex:1;font-size:9.5px;padding:0 3px}
+.fk{display:grid;grid-template-columns:repeat(4,1fr);row-gap:18px;margin-top:12px;justify-items:center}
+.ftg{display:flex;gap:6px;margin-top:16px}
+.sqw{left:58px;right:58px;bottom:22px;height:318px}
+.sqg{flex:1;display:flex;gap:16px;padding-top:8px;min-height:0}
+.sqm{flex:1;display:flex;flex-direction:column;min-height:0}
+.patp{width:262px;flex:none;border-left:2px solid var(--groove);padding-left:16px;display:flex;flex-direction:column}
+.pph{display:flex;align-items:baseline;gap:8px;height:22px}.pph b{font-size:14px;font-weight:800;color:var(--k);letter-spacing:.06em}.pph span{font-size:12px;font-weight:700;color:var(--lcd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:4px 0 8px}
+.pp{height:30px;border:1px solid #6f6553;border-radius:4px;color:#3b342a;font-weight:800;font-size:13px;cursor:pointer;background:linear-gradient(#a59b87,#8d846f);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 2px 3px rgba(0,0,0,.6)}
+.pp:hover{filter:brightness(1.08)}
+.pp.f{background:linear-gradient(#ece2c8,#d6c8a8)}.pp.cur{background:radial-gradient(ellipse at 50% 45%,#fffdf6,#fff1cf 45%,#ffd995);box-shadow:0 0 12px 2px var(--glow),inset 0 0 6px #fff;border-color:#c99a52}.pp.arm{border:2px dashed var(--red2)}
+.pbtn{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pbtn .b{height:28px}.pmsg{font-size:11px;color:var(--mut);margin-top:8px;line-height:1.3;min-height:28px}
+.lanes{flex:1;display:flex;flex-direction:column;gap:5px;touch-action:none;min-height:0}
+.lane{flex:1;display:flex;gap:8px;align-items:stretch}
+.lh{width:226px;display:flex;align-items:center;gap:5px;border-radius:3px;padding:0 5px;cursor:pointer}
+.lh.sel{background:rgba(255,201,120,.12);box-shadow:inset 0 0 0 1px rgba(255,201,120,.35)}
+.lh b{font-size:13px;font-weight:800;width:64px;white-space:nowrap;color:var(--k)}.lh small{color:var(--amber);font-weight:800;font-size:10px;width:15px}
+.lh .len{width:22px;text-align:center;font-weight:800;font-size:12px;color:var(--lcd);font-variant-numeric:tabular-nums}
+.lh .b{height:22px;min-width:22px;width:22px;padding:0;font-size:10px}
+.cells{flex:1;display:grid;gap:4px}
+.cell{position:relative;border-radius:3px;background:#2b2722;border:1px solid #000;cursor:pointer;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.cell.q{background:#38322a}
+.cell.on{background:radial-gradient(ellipse at 50% 45%,#fffdf6,#ffeec8 50%,#f3d394);box-shadow:0 0 7px rgba(255,196,110,.5)}
+.cell.x{opacity:.25}
+.cell.ph{outline:2px solid #ff8a3a;outline-offset:-1px;z-index:1}
+.cell i{position:absolute;left:2px;right:2px;bottom:2px;background:#8b8780;border-radius:1px}
+.cell.on i{background:var(--red)}
+.cell em{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:800;color:#fff;mix-blend-mode:difference}
+.stb{display:flex;align-items:center;gap:6px;flex:1}
+.nums{display:grid;gap:4px;margin-left:234px;font-size:9.5px;font-weight:800;color:var(--mut);height:14px;flex:none}
+.nums span{text-align:center}
 /* dialogs */
-.dlg{position:absolute;inset:0;z-index:30;background:rgba(18,19,20,.72);display:grid;place-items:center}
-.dbox{width:760px;background:#2c2f33;border:1.5px solid var(--bd);border-radius:5px;padding:16px 18px;box-shadow:0 24px 50px -10px rgba(0,0,0,.8)}
-.dbox h2{margin:0 0 10px;font-size:18px;font-weight:800;color:var(--k);display:flex;align-items:center}
+.dlg{position:absolute;inset:0;z-index:30;background:rgba(8,8,9,.72);display:grid;place-items:center}
+.dbox{width:800px;padding:24px 26px;box-shadow:0 30px 60px -10px rgba(0,0,0,.9),0 0 0 1px #000,inset 0 1px 0 rgba(255,255,255,.13)}
+.dbox h2{margin:0 0 12px;font-size:20px;font-weight:800;color:var(--k);display:flex;align-items:center;letter-spacing:.04em}
 .dbox h2 .b{margin-left:auto}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.cols h4{margin:0 0 6px;font-size:11px;font-weight:800;color:var(--cash)}
-.plist{display:grid;grid-template-columns:1fr 1fr;gap:3px}
-.plist button{height:24px;border:1px solid var(--ln);background:var(--btn);border-radius:3px;text-align:left;padding:0 7px;font-size:10.5px;font-weight:600;color:var(--k);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.plist button small{color:var(--cu);font-weight:800;margin-right:6px}
-.plist button:hover{border-color:var(--cash)}.plist button.cur{background:var(--or);border-color:var(--or);color:#1d1f21}
-.plist button.emp{color:#6c7075}
-.plist button.pick{outline:2px solid var(--or)}
-.srow{display:flex;gap:8px;margin-top:12px;align-items:center}
-.srow input{flex:1;height:34px;border:1.5px solid var(--bd);border-radius:3px;padding:0 10px;font:600 16px "Barlow Semi Condensed",sans-serif;color:var(--k);background:var(--well)}
-.srow .b{height:34px;padding:0 18px;font-size:12px}
-.msg{font-size:11px;color:var(--grey);margin-top:8px;min-height:14px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.cols h4{margin:0 0 6px;font-size:11px;font-weight:800;color:var(--amber);letter-spacing:.08em}
+.plist{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.plist button{height:26px;border:1px solid #000;background:var(--well);border-radius:3px;text-align:left;padding:0 8px;font-size:11px;font-weight:700;color:var(--k);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plist button small{color:var(--amber);font-weight:800;margin-right:6px}
+.plist button:hover{border-color:var(--amber)}.plist button.cur{background:radial-gradient(ellipse at 50% 45%,#fffdf6,#fff1cf 45%,#ffd995);color:#4a300b}.plist button.cur small{color:#8a4a0a}
+.plist button.emp{color:#6c6a66}
+.plist button.pick{outline:2px solid var(--amber)}
+.srow{display:flex;gap:8px;margin-top:14px;align-items:center}
+.srow input{flex:1;height:36px;border:1px solid #000;border-radius:4px;padding:0 10px;font:600 16px "Barlow Semi Condensed",sans-serif;color:var(--lcd);background:var(--well);box-shadow:inset 0 2px 6px rgba(0,0,0,.8)}
+.srow .b{height:36px;padding:0 18px;font-size:12px}
+.msg{font-size:11.5px;color:var(--mut);margin-top:8px;min-height:14px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><defs><radialGradient id="kg" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#fffdf8"/><stop offset=".5" stop-color="#e6e0d5"/><stop offset="1" stop-color="#a9a194"/></radialGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs>
+<radialGradient id="kgS" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#4a4c50"/><stop offset=".55" stop-color="#232427"/><stop offset="1" stop-color="#0b0b0c"/></radialGradient>
+<radialGradient id="kgC" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#5c5f64"/><stop offset=".45" stop-color="#2c2e31"/><stop offset="1" stop-color="#131415"/></radialGradient>
+<radialGradient id="krS" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#7a1a16"/><stop offset=".55" stop-color="#4a0e0b"/><stop offset="1" stop-color="#1c0504"/></radialGradient>
+<radialGradient id="krC" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#b5372f"/><stop offset=".5" stop-color="#7c1913"/><stop offset="1" stop-color="#3a0a07"/></radialGradient>
+<radialGradient id="kvS" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#a1251d"/><stop offset=".55" stop-color="#6a120d"/><stop offset="1" stop-color="#2a0605"/></radialGradient>
+<radialGradient id="kvC" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#ef5a4c"/><stop offset=".5" stop-color="#bd2a20"/><stop offset="1" stop-color="#5e0f0a"/></radialGradient>
+</defs></svg>
 <div id="stage"><div id="sz"><div id="rack">
- <div class="ear l"><i></i><i></i><i></i></div><div class="ear r"><i></i><i></i><i></i></div>
+ <div class="cheek l"></div><div class="cheek r"></div>
  <div class="pn">
-  <header class="hd">
+  <header class="hd metal"><i class="scr tl"></i><i class="scr tr"></i><i class="scr bl"></i><i class="scr br"></i>
    <div class="pre">
     <button class="b ic" id="pv" title="Previous preset">◂</button>
     <button class="pname" id="pname" title="Browse presets"><small id="pnum">F01</small><b id="ptitle">Init</b></button>
@@ -186,20 +212,14 @@ canvas.sc{width:100%;height:28px;border-radius:3px;background:var(--well);box-sh
    </div>
    <div class="lcd"><span id="lk">MAGNETIC · 6 voice electromagnetic drum machine</span><span id="lv"></span></div>
    <div class="rt">
-    <button class="b fxb" id="midib" title="MIDI controller mapping"><i class="led"></i>MIDI</button><button class="b fxb" id="fxb"><i class="led"></i>FX</button>
+    <button class="b fxb" id="seqb" title="Open or close the sequencer"><i class="led"></i>SEQ</button><button class="b fxb" id="fxb" title="Open or close the effects"><i class="led"></i>FX</button><button class="b fxb" id="midib" title="MIDI controller mapping"><i class="led"></i>MIDI</button>
     <div class="zm"><button class="b ic" id="zo" title="Zoom out">−</button><button class="b" id="zf" title="Fit to window">FIT</button><button class="b ic" id="zi" title="Zoom in">+</button></div>
    </div>
   </header>
   <section class="mid" id="mid"></section>
-  <section class="bot">
-   <div class="logo">
-    <div class="lw"><div class="rd" id="rd">RHYTHM DESIGNER</div><br><div class="mg" id="mg">MAGNETIC</div><img src="logo.png" alt="MAGNETIC logo" class="lgi" draggable="false"></div>
-    <div class="fo">fiftyONE<sup>3</sup></div>
-   </div>
-   <div class="seq" id="seq"></div>
-  </section>
-  <div class="fxw" id="fxw" hidden></div>
-  <div class="dlg" id="dlg" hidden><div class="dbox" id="dbox"></div></div>
+  <div class="fl fxw metal" id="fxw" hidden></div>
+  <div class="fl sqw metal" id="sqw" hidden></div>
+  <div class="dlg" id="dlg" hidden><div class="dbox metal" id="dbox"></div></div>
  </div>
 </div></div></div>
 <script>
@@ -248,6 +268,7 @@ const FXP={
   div:{l:'DIVISION',min:0,max:12,step:1,opts:DIVS},rand:{l:'RANDOM',min:0,max:1},rep:{l:'REPEAT',min:1,max:16,step:1,u:'x'},buf:{l:'BUFFER',min:10,max:1000,exp:1,u:'ms'},
   grain:{l:'GRAIN',min:5,max:500,exp:1,u:'ms'},pitch:{l:'PITCH',min:-12,max:12,step:1,u:'st',bi:1},revp:{l:'REVERSE',min:0,max:1},bits:{l:'BITS',min:2,max:16,step:1,u:'bit'},
   srr:{l:'SR REDUCE',min:1,max:32,step:1,u:'x'},filt:{l:'FILTER',min:200,max:20000,exp:1,u:'Hz'},fb:{l:'FEEDBACK',min:0,max:.95}}};
+delete FXP.dst.wid;   // distortion is fed a mono sum: a width control would do nothing
 const FXK={rev:['send','ret','size','decay','pre','damp','diff','er','lc','hc','wid','mix'],dly:['send','ret','time','div','fb','off','filt','lc','hc','mod','wid','mix'],
  dst:['send','ret','drive','tone','bias','sym','clip','sat','lc','hc','outg','mix'],glt:['send','ret','rate','trig','div','rand','rep','buf','grain','pitch','revp','bits','srr','filt','fb','mix']};
 const FXPN={rev:['Small Room','Large Hall','Experim. Space'],dly:['Analog','Digital','Rhythmic'],dst:['Analog Sat.','Hard Clip','Industrial'],glt:['Digital','Granular','Stutter']};
@@ -257,9 +278,9 @@ const FXPRE={
  dst:[{drive:.3,tone:9000,bias:.08,sym:.55,clip:0,sat:.75,lc:30,hc:15000,outg:-2,mix:.85},{drive:.65,tone:11000,bias:0,sym:.5,clip:1,sat:.05,lc:60,hc:16000,outg:-6,mix:1},{drive:.95,tone:3800,bias:.45,sym:.25,clip:.6,sat:1,lc:140,hc:7000,outg:-8,mix:1}],
  glt:[{rate:.45,trig:0,div:3,rand:.3,rep:4,buf:120,grain:500,pitch:0,revp:.15,bits:8,srr:3,filt:14000,fb:.15,mix:1},{rate:.65,trig:1,div:1,rand:.7,rep:8,buf:300,grain:28,pitch:7,revp:.5,bits:16,srr:1,filt:9000,fb:.35,mix:1},{rate:.35,trig:0,div:6,rand:.1,rep:6,buf:90,grain:500,pitch:0,revp:0,bits:16,srr:1,filt:20000,fb:0,mix:1}]};
 const VB={wave:0,pitch:0,decay:.12,char:.5,mod:.5,atk:.001,dec:.4,sus:0,rel:.1,vel:.6,hpf:20,lpf:18000,res:.7,lrate:2,ldep:0,lshape:0,ldest:1};
-const VD=[{decay:.045,char:.45,mod:.55,dec:.32,lpf:12000},{wave:1,decay:.1,char:.6,mod:.4,dec:.16,hpf:160,lpf:16000},{decay:.035,char:.6,mod:.3,dec:.05,hpf:6000,lpf:20000},
- {decay:.12,char:.5,mod:.5,dec:.18,hpf:250,lpf:15000,ldep:0,lrate:.7},{decay:.12,char:.45,mod:.4,dec:.3,hpf:60,lpf:10000}];
-const VE=[{wave:2,char:.35,mod:.5,dec:.22,sus:.15,rel:.05,lpf:2500,res:3,decay:.1},{wave:3,char:.3,mod:.6,dec:.16,sus:.1,rel:.04,lpf:6000,res:1.5},{char:.4,mod:.4,dec:.2,sus:0,rel:.05,lpf:18000,res:.7,decay:.08},{wave:2,char:.4,mod:.5,dec:.2,sus:.25,rel:.05,lpf:5000,res:1.5},{char:.35,mod:.45,dec:.18,sus:0,rel:.05,lpf:14000,decay:.06},{wave:1,char:.5,mod:.5,dec:.15,sus:.05,rel:.04,lpf:9000,res:2}];
+const VD=[{decay:.045,char:.45,mod:.55,dec:.32,lpf:12000},{wave:1,decay:.1,char:.6,mod:.4,dec:.16,hpf:160,lpf:16000},{wave:3,decay:.035,char:.6,mod:.3,dec:.05,hpf:6000,lpf:20000},
+ {wave:2,decay:.12,char:.5,mod:.5,dec:.18,hpf:250,lpf:15000,ldep:0,lrate:.7},{decay:.12,char:.45,mod:.4,dec:.3,hpf:60,lpf:10000}];
+const VE=[{wave:2,char:.35,mod:.5,dec:.22,sus:.15,rel:.05,lpf:2500,res:3,decay:.1},{wave:3,char:.3,mod:.6,dec:.16,sus:.1,rel:.04,lpf:6000,res:1.5},{wave:3,char:.4,mod:.4,dec:.2,sus:0,rel:.05,lpf:18000,res:.7,decay:.08},{wave:2,char:.4,mod:.5,dec:.2,sus:.25,rel:.05,lpf:5000,res:1.5},{char:.35,mod:.45,dec:.18,sus:0,rel:.05,lpf:14000,decay:.06},{wave:3,char:.5,mod:.5,dec:.15,sus:.05,rel:.04,lpf:9000,res:2}];
 const MD={low:0,mid:0,high:0,gain:0,rev:0,dly:0,dst:0,glt:0,vol:.75,mute:0,solo:0,vin:0,tape:0};
 const SEC=[['VCO',['wave','pitch','decay','char','mod']],['ENV',['atk','dec','sus','rel','vel']],['FILTER',['hpf','lpf','res','vin','tape']],['LFO',['lrate','ldep','lshape','ldest']],['EQ',['low','mid','high','gain']],['SEND',['rev','dly','dst','glt']]];
 const blank=()=>Array.from({length:64},()=>({on:0,vel:.8,p:0,g:.5}));
@@ -300,34 +321,34 @@ function syncEl(el){if(el.dataset.t){const[o,key]=ref(el.dataset.t);el.classList
  const k=el.dataset.k,[o,key,d]=ref(k),n=Math.max(0,Math.min(1,norm(d,o[key])));
  if(el.classList.contains('kn')){const a=-135+270*n,s=d.bi?-135+270*norm(d,d.c??0):-135;el.querySelector('.va').setAttribute('d',arc(Math.min(s,a),Math.max(s,a)));
   el.querySelector('.in').setAttribute('transform',`rotate(${a.toFixed(1)} 20 20)`);el.querySelector('span').textContent=lab(k);el.setAttribute('aria-valuetext',fmt(d,o[key]))}
- else if(el.classList.contains('fd')){const i=el.querySelector('i');i.style.top=`calc(${(1-n)*100}% - ${(1-n)*13}px)`}
+ else if(el.classList.contains('num')){const b=EXTBPM||o[key],v=el.querySelector('.v');if(v)v.textContent=Math.round(b*10)/10;el.classList.toggle('ext',!!EXTBPM);const u=el.querySelector('.u');if(u)u.textContent=EXTBPM?'DAW':'BPM';el.setAttribute('aria-valuetext',fmt(d,b)+' BPM')}
  else el.textContent=fmt(d,o[key])}
-const kn=(k,c='')=>`<div class="kn ${c}" data-k="${k}" tabindex="0" role="slider"><svg viewBox="0 0 40 40"><path class="tr" d="${TRACK}"/><path class="va"/><circle class="sk" cx="20" cy="20" r="14.5"/><circle cx="20" cy="20" r="12.5" fill="url(#kg)"/><line class="in" x1="20" y1="8.5" x2="20" y2="14.5"/></svg><span></span></div>`;
-const fd=k=>`<div class="fd" data-k="${k}" tabindex="0" role="slider"><i></i></div>`;
+const kn=(k,c='')=>`<div class="kn ${c}" data-k="${k}" tabindex="0" role="slider"><svg viewBox="0 0 40 40"><path class="tr" d="${TRACK}"/><path class="va"/><circle class="sk" cx="20" cy="20" r="15"/><circle class="cap" cx="20" cy="20" r="11.6"/><circle class="rim" cx="20" cy="20" r="11.6"/><line class="in" x1="20" y1="9.6" x2="20" y2="15.2"/></svg><span></span></div>`;
+const SCR='<i class="scr tl"></i><i class="scr tr"></i><i class="scr bl"></i><i class="scr br"></i>';
 /* ---------- build UI ---------- */
 function buildMid(){let h='';CH.forEach((c,i)=>{
- h+=`<div class="st" data-ch="${i}"><div class="sh" data-pad="${i}" title="Click to audition"><small>0${i+1}</small><b>${c.n}</b><button class="b rndc" data-rndc="${i}" title="Randomise every control on this channel">RND</button><i class="led" id="pl${i}"></i></div>`;
+ h+=`<div class="st metal" data-ch="${i}">${SCR}<div class="sh" data-pad="${i}" title="Click to audition"><small>0${i+1}</small><b>${c.n}</b><button class="b rndc" data-rndc="${i}" title="Randomise every control on this module">RND</button><i class="led" id="pl${i}"></i></div>`;
  h+=i===5?`<div class="eng">${ENG.map((e,j)=>`<button class="b" data-eng="${j}" title="${ENGF[j]}">${e}</button>`).join('')}</div>`:`<div class="desc">${c.d}</div>`;
- h+=`<canvas class="sc" id="sc${i}"></canvas><div class="body"><div class="kgrid">`;
- SEC.forEach(([t,ks])=>{h+=`<div class="sec"><span>${t==='FILTER'?'FILTER · COLOR':t}</span></div><div class="row">${ks.map(k=>kn(addr(i,k))).join('')}</div>`});
- h+=`</div><div class="fcol"><button class="b" data-t="c${i}.m.mute">M</button><button class="b" data-t="c${i}.m.solo">S</button><div class="fwrap">${fd(`c${i}.m.vol`)}<div class="mt"><b id="mt${i}"></b></div></div><span class="flab">VOL</span></div></div></div>`});
- h+=`<div class="ms"><div class="left"><div class="sh" style="cursor:default"><b>MASTER</b></div>
+ h+=`<canvas class="sc" id="sc${i}"></canvas><div class="kgrid">`;
+ SEC.forEach(([t,ks])=>{h+=`<div><div class="sec"><span>${t==='FILTER'?'FILTER · COLOR':t}</span></div><div class="row${ks.length===4?' k4':''}">${ks.map(k=>kn(addr(i,k),t==='SEND'?'red':'')).join('')}</div></div>`});
+ h+=`</div><div class="vbar"><div class="ms2"><button class="b" data-t="c${i}.m.mute" title="Mute">M</button><button class="b" data-t="c${i}.m.solo" title="Solo">S</button></div>${kn(`c${i}.m.vol`,'vol')}<div class="mt"><b id="mt${i}"></b></div></div></div>`});
+ h+=`<div class="ms metal">${SCR}<div class="sh"><b>MASTER</b></div>
  <div class="tp"><button class="b" id="play">▶ START</button><button class="b" id="stop">■ STOP</button></div>
- <div class="bpm"><div class="num" data-k="m.bpm" tabindex="0" role="slider" title="Drag to change tempo"></div><span>BPM</span><button class="b" id="tap">TAP</button><button class="b" id="sync" title="INT: own clock. EXT: follow MIDI clock, Start/Stop/Continue and song position from the DAW"><i class="led"></i>INT</button></div>
- <div class="sec"><span>TIMING · STEREO · OUT</span></div><div class="row">${kn('m.swing')}${kn('m.wid')}${kn('m.out')}</div>
- <div class="sec"><span>LIMITER</span></div><div class="row" style="align-items:center;gap:8px"><button class="b" data-t="m.lim"><i class="led"></i>LIMIT</button>${kn('m.ceil')}</div>
- <div class="sec"><span>EFFECTS ON / OFF</span></div><div class="fxon">${FXN.map(f=>`<button class="b" data-t="fx.${f}.on"><i class="led"></i>${FXT[f]}</button>`).join('')}</div>
- <div class="sec"><span>OUTPUT</span></div><div style="font-size:10px;color:var(--grey);line-height:1.4;padding-top:3px">Main stereo out 1/2 · limiter → width → output → volume</div>
- </div><div class="fcol"><span class="flab" style="margin-top:4px">L · R</span><div class="fwrap">${fd('m.vol')}<div class="mt"><b id="mtL"></b></div><div class="mt"><b id="mtR"></b></div></div><span class="flab">VOLUME</span></div></div>`;
+ <div class="tempo"><div class="num" data-k="m.bpm" tabindex="0" role="slider" title="Drag to change the tempo · double-click to type it"><span class="v"></span><span class="u">BPM</span></div><button class="b" id="tap" title="Tap the tempo">TAP</button><button class="b" id="sync" title="INT: own clock. EXT: follow MIDI clock, Start/Stop/Continue and song position from the DAW"><i class="led"></i>INT</button></div>
+ <div class="msec"><div class="sec"><span>TIMING · STEREO · OUTPUT</span></div><div class="mgrid">${kn('m.swing','red m')}${kn('m.wid','red m')}${kn('m.out','red m')}${kn('m.ceil','red m')}</div><div class="limr"><button class="b" data-t="m.lim"><i class="led"></i>LIMITER</button></div></div>
+ <div class="msec"><div class="sec"><span>EFFECTS ON / OFF</span></div><div class="fxon">${FXN.map(f=>`<button class="b" data-t="fx.${f}.on"><i class="led"></i>${FXT[f]}</button>`).join('')}</div></div>
+ <div class="msec"><div class="volr"><div class="mt"><b id="mtL"></b></div>${kn('m.vol','vol big')}<div class="mt"><b id="mtR"></b></div></div></div>
+ <div class="brand"><div class="rd">RHYTHM DESIGNER</div><div class="mg">MAGNETIC</div><img src="logo.png" alt="MAGNETIC logo" class="lgi" draggable="false"><div class="fo">fiftyONE<sup>3</sup></div></div></div>`;
  $('#mid').innerHTML=h}
 let mode='step',page=0,sel=0;const CELLS=[];
-function buildSeq(){$('#seq').innerHTML=`<div class="sqm"><div class="stb"><span class="lb">SEQUENCER</span>
+function buildSeq(){$('#sqw').innerHTML=`${SCR}<div class="flh" data-drag="sqw"><h2>SEQUENCER</h2><div class="stb">
  <span class="lb">EDIT</span>${['step','vel','pitch','gate'].map(m=>`<button class="b" data-mode="${m}">${m==='step'?'STEP':m==='vel'?'VELOCITY':m.toUpperCase()}</button>`).join('')}
  <span class="lb">STEPS</span>${[16,32,64].map(n=>`<button class="b" data-steps="${n}">${n}</button>`).join('')}
  <span class="lb" id="pgl">PAGE</span><button class="b" data-page="0">1–32</button><button class="b" data-page="1">33–64</button>
- <span class="lb">LANE</span><button class="b ic" id="shl" title="Shift lane left">◂</button><button class="b ic" id="shr" title="Shift lane right">▸</button><button class="b" id="lrnd">FILL</button><button class="b" id="lclr">CLEAR</button>
- <span class="hint" id="hint"></span></div><div class="nums" id="nums"></div><div class="lanes" id="lanes"></div></div><div class="patp" id="patp"></div>`;
- $('#lanes').innerHTML=CH.map((c,i)=>`<div class="lane"><div class="lh" data-lane="${i}"><small>0${i+1}</small><b>${c.n}</b><button class="b" data-len="${i}:-1" title="Shorter">−</button><span class="len" id="len${i}"></span><button class="b" data-len="${i}:1" title="Longer">+</button><button class="b" data-t="c${i}.m.mute">M</button><button class="b" data-t="c${i}.m.solo">S</button></div><div class="cells" id="cl${i}"></div></div>`).join('')}
+ <span class="lb">LANE</span><button class="b ic" id="shl" title="Shift lane left">◂</button><button class="b ic" id="shr" title="Shift lane right">▸</button><button class="b" id="lrnd" title="Fill the selected lane with a new rhythm">FILL</button><button class="b" id="lclr" title="Clear the selected lane">CLEAR</button></div>
+ <button class="b x" id="sqc" title="Close the sequencer">CLOSE ✕</button></div>
+ <div class="sqg"><div class="sqm"><div class="nums" id="nums"></div><div class="lanes" id="lanes"></div></div><div class="patp" id="patp"></div></div>`;
+ $('#lanes').innerHTML=CH.map((c,i)=>`<div class="lane"><div class="lh" data-lane="${i}"><small>0${i+1}</small><b>${c.n}</b><button class="b" data-len="${i}:-1" title="Shorter lane">−</button><span class="len" id="len${i}"></span><button class="b" data-len="${i}:1" title="Longer lane">+</button><button class="b" data-t="c${i}.m.mute" title="Mute">M</button><button class="b" data-t="c${i}.m.solo" title="Solo">S</button></div><div class="cells" id="cl${i}"></div></div>`).join('')}
 function viewN(){return S.steps===16?16:32}
 function seqUI(){const vn=viewN();if(S.steps<64)page=0;
  $('#nums').style.gridTemplateColumns=`repeat(${vn},1fr)`;$('#nums').innerHTML=Array.from({length:vn},(_,j)=>`<span>${(j%4===0)?page*32+j+1:''}</span>`).join('');
@@ -337,21 +358,20 @@ function seqUI(){const vn=viewN();if(S.steps<64)page=0;
  $$('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode));$$('[data-steps]').forEach(b=>b.classList.toggle('on',+b.dataset.steps===S.steps));
  $$('[data-page]').forEach(b=>{b.style.display=S.steps===64?'':'none';b.classList.toggle('on',+b.dataset.page===page)});$('#pgl').style.display=S.steps===64?'':'none';
  $$('.lh').forEach(l=>l.classList.toggle('sel',+l.dataset.lane===sel));
- $('#hint').textContent=mode==='step'?'Paint steps · keys 1–6 play pads':'Drag up/down on a step · double-click toggles'}
+ $('#lanes').title=mode==='step'?'Click or paint steps · keys 1–6 play the modules':'Drag up/down on a step · double-click switches it on/off'}
 function laneUI(i){const L=S.seq[i];$('#len'+i).textContent=L.len;CELLS[i].forEach((c,j)=>{const s=page*32+j,st=L.st[s],bar=c.firstChild,em=c.lastChild;
  c.className='cell'+(j%4===0?' q':'')+(st.on?' on':'')+(s>=L.len?' x':'');em.textContent='';
  if(mode==='step'||!st.on){bar.style.cssText='display:none'}
  else if(mode==='vel'){bar.style.cssText=`height:${st.vel*100}%;max-height:calc(100% - 4px);top:auto`}
  else if(mode==='gate'){bar.style.cssText=`top:auto;height:4px;right:auto;width:calc(${Math.min(1,st.g/4)*100}% - 4px)`;em.textContent=st.g.toFixed(st.g<1?2:1)}
  else{const h=Math.abs(st.p)/24*50;bar.style.cssText=st.p>=0?`top:auto;bottom:50%;height:${h}%`:`top:50%;bottom:auto;height:${h}%`;em.textContent=st.p?(st.p>0?'+':'')+st.p:''}})}
-function buildFx(){$('#fxw').innerHTML=`<div class="fxh"><h2>FX</h2><span style="font-size:11px;color:var(--grey)">Four stereo send buses · dry path untouched when sends are zero</span>
- <span class="lb">ROUTING</span><button class="b" data-route="par">PARALLEL</button><button class="b" data-route="chain">CHAIN</button><span id="chips" style="display:flex;gap:4px;align-items:center"></span>
- <button class="b" id="fxc" style="margin-left:auto">CLOSE ✕</button></div>
- <div class="fxg"><div class="mx"><h3>SEND MATRIX</h3><div class="mxh">${FXN.map(f=>`<span>${f.toUpperCase()}</span>`).join('')}</div>${CH.map((c,i)=>`<div class="mxr"><b>${c.n}</b>${FXN.map(f=>kn(`c${i}.m.${f}`,'s')).join('')}</div>`).join('')}</div>
+function buildFx(){$('#fxw').innerHTML=`${SCR}<div class="flh" data-drag="fxw"><h2>EFFECTS</h2>
+ <span class="lb">ROUTING</span><button class="b" data-route="par">PARALLEL</button><button class="b" data-route="chain">CHAIN</button><span id="chips" style="display:flex;gap:4px;align-items:center;margin-left:6px"></span>
+ <button class="b x" id="fxc" title="Close the effects">CLOSE ✕</button></div>
+ <div class="fxg"><div class="mx"><h3>SEND MATRIX</h3><div class="mxh">${FXN.map(f=>`<span>${f.toUpperCase()}</span>`).join('')}</div>${CH.map((c,i)=>`<div class="mxr"><b>${c.n}</b>${FXN.map(f=>kn(`c${i}.m.${f}`,'s red')).join('')}</div>`).join('')}</div>
  ${FXN.map(f=>`<div class="fc"><h3>${FXT[f]}<button class="b" data-t="fx.${f}.on"><i class="led"></i>ON</button></h3><div class="fps">${FXPN[f].map((n,j)=>`<button class="b" data-fxp="${f}:${j}">${n}</button>`).join('')}</div>
- <div class="fk">${FXK[f].map(k=>kn(`fx.${f}.${k}`,'l')).join('')}</div>
- ${f==='dly'?`<div class="ftg"><button class="b" data-t="fx.dly.sync"><i class="led"></i>SYNC TO BPM</button><button class="b" data-t="fx.dly.pp"><i class="led"></i>PING-PONG</button></div>`:''}
- <div class="fnote">${{rev:'Size, damping, diffusion and early reflections rebuild the stereo impulse in real time.',dly:'With SYNC on, DIVISION follows the tempo; TIME is used when SYNC is off.',dst:'Bias and symmetry shift the transfer curve for even-harmonic, asymmetric grit.',glt:'Tempo-synced buffer capture: stutters, grains, reverse fragments, crush and pitch.'}[f]}</div></div>`).join('')}</div>`}
+ <div class="fk">${FXK[f].map(k=>kn(`fx.${f}.${k}`,k==='send'?'l red':'l')).join('')}</div>
+ ${f==='dly'?`<div class="ftg"><button class="b" data-t="fx.dly.sync"><i class="led"></i>SYNC TO BPM</button><button class="b" data-t="fx.dly.pp"><i class="led"></i>PING-PONG</button></div>`:''}</div>`).join('')}</div>`}
 function fxChips(){const o=S.route.order,ch=S.route.mode==='chain';$('#chips').innerHTML=o.map((f,i)=>`<span class="chip${ch?'':' dim'}">${i+1}. ${f.toUpperCase()}${i?`<button class="b" data-mv="${i}" title="Move earlier">◂</button>`:''}</span>`).join('<span>→</span>');
  $$('[data-route]').forEach(b=>b.classList.toggle('on',b.dataset.route===S.route.mode));$$('[data-fxp]').forEach(b=>{const[f,j]=b.dataset.fxp.split(':');b.classList.toggle('on',S.fx[f].pre===+j)})}
 function engUI(){$$('[data-eng]').forEach(b=>b.classList.toggle('on',+b.dataset.eng===S.ch[5].eng))}
@@ -376,6 +396,8 @@ function widthNode(){const sp=A.createChannelSplitter(2),mg=A.createChannelMerge
 const CR=(t,r=1)=>{const c=A.createBufferSource();c.buffer=CRK;c.loop=true;c.playbackRate.value=r;c.start(t,Math.random()*3);return c};
 const TR=(vin,t,lv,hp=1800,dur=.0035)=>{const n=NZ(t);wire(n,bq('highpass',hp),env(g(0),t,lv,dur,.0002),vin);return n};
 const HUM=(t,f0)=>{const o=O('sawtooth',f0,t);return o};
+// noise / hum layer of the SYNTH engines: fades with time constant DECAY x 25 (C++: Voices.h Layer)
+const LY=(t,dec)=>{const n=g(1);n.gain.setValueAtTime(1,t);n.gain.setTargetAtTime(0,t,Math.max(.01,dec*25));return n};
 const VO=[
  (vin,t,f,v,end,vel)=>{const o=O(WAVES[v.wave],f*(1+v.mod*14),t);o.frequency.exponentialRampToValueAtTime(f,t+v.decay+.002);wire(o,shp(DRV(1.2+v.char*2)),vin);
   const z=O('sine',3200+v.char*2500,t);z.frequency.exponentialRampToValueAtTime(120,t+.012);wire(z,env(g(0),t,.5+v.char*.5,.01,.0002),vin);
@@ -387,7 +409,7 @@ const VO=[
   const h=HUM(t,100);wire(h,bq('bandpass',600,2),env(g(0),t,.15+v.mod*.3,v.decay+.02,.0002),vin);
   const tr=TR(vin,t,.7+v.char*.5,2200);const c=CR(t,2.2);wire(c,env(g(0),t,.6+v.char*1.4,v.decay*2.5+.04),vin);
   return{s:[o1,o2,nz,r1,r2,h,tr,c],d:[o1.detune,o2.detune,r1.detune,r2.detune]}},
- (vin,t,f,v)=>{const mix=g(1),mg=g(v.char*.25),os=[2,3,4.16,5.43,6.79,8.21].map(r=>{const o=O('square',f*r,t);o.connect(mg);return o});
+ (vin,t,f,v)=>{const mix=g(1),mg=g(v.char*.25),os=[2,3,4.16,5.43,6.79,8.21].map(r=>{const o=O(WAVES[v.wave],f*r,t);o.connect(mg);return o});
   const nz=NZ(t);wire(nz,g((1-v.char)*.8+.6),mix);const hc=CR(t,4);wire(hc,g(.3+v.char*.8),mix);wire(mg,bq('bandpass',9500,.9),mix);
   const rm=g(0),sq=O('square',f*7.3,t),nz2=NZ(t);nz2.connect(rm);sq.connect(rm.gain);wire(rm,g(.3+v.mod*.5),mix);
   const am=g(1-v.mod*.6),lf=O('square',60+Math.random()*240,t),lg=g(v.mod*.6);lf.connect(lg);lg.connect(am.gain);
@@ -395,28 +417,28 @@ const VO=[
  (vin,t,f,v)=>{const bus=g(1),nz=NZ(t),bp=bq('bandpass',f*(1+v.mod*6),2+v.mod*8);bp.frequency.exponentialRampToValueAtTime(Math.max(60,f*.6),t+v.decay+.01);wire(nz,bp,g(2.4),bus);const wn=NZ(t);wire(wn,bq('highpass',400),g(.35+v.char*.4),bus);
   const n2=NZ(t),ch=g(0),lf=O('square',20+Math.random()*120*v.mod,t),lg=g(.5);lf.connect(lg);lg.connect(ch.gain);wire(n2,bq('highpass',2000),ch,g(.6+v.char*.8),bus);
   const c=CR(t,1+Math.random()*1.5);wire(c,g(.9+v.char*2.2),bus);
-  const h=HUM(t,50*2**(v.pitch/12));wire(h,shp(DRV(3)),bq('bandpass',400,1.2),g(.15+v.char*.3),bus);
+  const h=O(WAVES[v.wave],50*2**(v.pitch/12),t);wire(h,shp(DRV(3)),bq('bandpass',400,1.2),g(.15+v.char*.3),bus);
   wire(bus,shp(DRV(1.3+v.mod*2.5)),env(g(0),t,1,v.decay*2.6+.02,.0002),vin);const tr=TR(vin,t,.6+v.char*.4,1500);return{s:[nz,wn,n2,lf,c,h,tr],d:[h.detune,bp.detune]}},
  (vin,t,f,v)=>{const o=O(WAVES[v.wave],f*2,t);o.frequency.exponentialRampToValueAtTime(f,t+v.decay*.5+.002);const bus=g(1);o.connect(bus);
   const ex=NZ(t),e2=env(g(0),t,1,.004+v.char*.01,.0002);ex.connect(e2);const r2=bq('bandpass',f*2.71,30+v.mod*120);e2.connect(r2);wire(r2,g(v.mod*8),bus);
   const h=O('square',f*.5,t);wire(h,bq('lowpass',900),env(g(0),t,.2+v.char*.3,v.decay*.8+.01,.0002),bus);
   const sk=NZ(t);wire(sk,bq('bandpass',f*3,1.2),env(g(0),t,.5+v.char*.6,v.decay*.9+.02,.0002),bus);wire(bus,shp(DRV(1.2+v.char*2)),vin);const tr=TR(vin,t,.5+v.char*.6,1800);return{s:[o,ex,h,tr,sk],d:[o.detune,r2.detune,h.detune]}},
- (vin,t,f,v)=>{const o=O(WAVES[v.wave],f*2,t);o.frequency.exponentialRampToValueAtTime(f,t+.025);const o2=O('square',f*1.004,t),s=O('sine',f/2,t),m=g(.5);o.connect(m);o2.connect(m);wire(s,g(v.mod*.7),m);
+ (vin,t,f,v)=>{const o=O(WAVES[v.wave],f*2,t);o.frequency.exponentialRampToValueAtTime(f,t+v.decay*.25);const o2=O('square',f*1.004,t),s=O('sine',f/2,t),m=g(.5);o.connect(m);o2.connect(m);wire(s,g(v.mod*.7),m);
   const bn=NZ(t);wire(bn,bq('lowpass',f*8,2),g(.3+v.char*.4),m);wire(m,shp(DRV(1.3+v.char*4)),g(.7),vin);const tr=TR(vin,t,.5,1500);return{s:[o,o2,s,tr,bn],d:[o.detune,o2.detune,s.detune]}},
  (vin,t,f,v)=>{const o1=O(WAVES[v.wave],f,t),o2=O('square',f*(1.003+v.char*.5),t),m=g(.35);o1.connect(m);o2.connect(m);
-  const am=g(1-v.mod*.5),l=O('square',8+v.mod*60,t),lg=g(v.mod*.5);l.connect(lg);lg.connect(am.gain);const nz=NZ(t);wire(nz,bq('bandpass',Math.min(16000,f*8),3),g(.35+v.mod*.6),am);
+  const am=g(1-v.mod*.5),l=O('square',8+v.mod*60,t),lg=g(v.mod*.5);l.connect(lg);lg.connect(am.gain);const nz=NZ(t);wire(nz,bq('bandpass',Math.min(16000,f*8),3),g(.35+v.mod*.6),LY(t,v.decay),am);
   const c=CR(t,1.6);wire(c,g(.2+v.char*.5),am);wire(m,am,vin);const tr=TR(vin,t,.6,2000);return{s:[o1,o2,l,nz,c,tr],d:[o1.detune,o2.detune]}},
  (vin,t,f,v)=>{const ex=NZ(t),e=env(g(0),t,1,.003+v.mod*.006,.0001);ex.connect(e);const out=g(1);
   const rs=[1,2.32+v.char*1.5,4.17+v.char*3].map((r,i)=>{const b=bq('bandpass',Math.min(16000,f*r),60+v.mod*200);e.connect(b);wire(b,g([10,7,5][i]),out);return b});
-  const c=O('square',f,t);wire(c,bq('bandpass',f*3,4),env(g(0),t,.25,v.decay*.6+.01,.0002),out);
+  const c=O(WAVES[v.wave],f,t);wire(c,bq('bandpass',f*3,4),env(g(0),t,.25,v.decay*.6+.01,.0002),out);
   wire(out,vin);const tr=TR(vin,t,.8,3000,.002);return{s:[ex,c,tr],d:[...rs.map(b=>b.detune),c.detune]}},
- (vin,t,f,v)=>{const det=v.char*20,os=[-det,det].map(d=>{const o=O('sawtooth',f,t);o.detune.value=d;return o}),m=g(.4);os.forEach(o=>o.connect(m));
+ (vin,t,f,v)=>{const det=v.char*20,os=[-det,det].map(d=>{const o=O(WAVES[v.wave],f,t);o.detune.value=d;return o}),m=g(.4);os.forEach(o=>o.connect(m));
   const h=HUM(t,f*2);wire(h,g(.3),m);const am=g(1-v.mod*.6),l=O('square',100,t),lg=g(v.mod*.6);l.connect(lg);lg.connect(am.gain);
-  const dn=NZ(t);wire(dn,bq('bandpass',f*4,2),g(.4+v.mod*.4),m);wire(m,am,shp(DRV(1.5+v.char*2)),bq('highpass',f*.8),vin);const tr=TR(vin,t,.7,1500);return{s:[...os,h,l,tr,dn],d:[...os.map(o=>o.detune),h.detune]}},
+  const dn=NZ(t);wire(dn,bq('bandpass',f*4,2),g(.4+v.mod*.4),LY(t,v.decay),m);wire(m,am,shp(DRV(1.5+v.char*2)),bq('highpass',f*.8),vin);const tr=TR(vin,t,.7,1500);return{s:[...os,h,l,tr,dn],d:[...os.map(o=>o.detune),h.detune]}},
  (vin,t,f,v)=>{const R=[.5,1,1.5,2,3,3.5,4,5,7][Math.round(v.char*8)],c=O(WAVES[v.wave],f,t),m=O('sine',f*R,t),mg=g(0);mg.gain.setValueAtTime(f*v.mod*20,t);mg.gain.setTargetAtTime(f*v.mod*.8,t,v.decay*.6+.005);
   m.connect(mg);mg.connect(c.frequency);const fn=NZ(t);wire(fn,g(f*v.mod*.6),c.frequency);wire(fn,bq('highpass',2500),env(g(0),t,.4,v.decay+.02,.0002),vin);wire(c,g(.7),vin);const tr=TR(vin,t,.5,2000);return{s:[c,m,tr,fn],d:[c.detune,m.detune]}},
- (vin,t,f,v,end)=>{const o=O('square',f,t),step=1/(15+v.char*60);for(let x=t+step,i=0;x<end&&i<96;x+=step,i++)o.frequency.setValueAtTime(f*2**(Math.floor(Math.random()*24)*v.char/4),x);
-  const nz=NZ(t),am=g(0),sh=O('square',1/step,t);wire(sh,am.gain);wire(nz,am,bq('highpass',1500),g(.35+.6*v.mod),vin);
+ (vin,t,f,v,end)=>{const o=O(WAVES[v.wave],f,t),step=1/(15+v.char*60);for(let x=t+step,i=0;x<end&&i<96;x+=step,i++)o.frequency.setValueAtTime(f*2**(Math.floor(Math.random()*24)*v.char/4),x);
+  const nz=NZ(t),am=g(0),sh=O('square',1/step,t);wire(sh,am.gain);wire(nz,am,bq('highpass',1500),g(.35+.6*v.mod),LY(t,v.decay),vin);
   wire(o,g(.6),shp(FOLD(1+v.mod*4)),g(.6),vin);const tr=TR(vin,t,.7,2500,.002);return{s:[o,nz,sh,tr],d:[o.detune]}}];
 function hit(ci,t,vel=1,ps=0,gate=.2){if(!A)return;const ch=S.ch[ci],v=ch.v[ch.eng]||ch.v[0],n=N.ch[ci];
  const f=Math.min(18000,CH[ci].f*2**((v.pitch+ps)/12+(Math.random()-.5)*.03)),amp=(1-v.vel*(1-vel))*(1+(Math.random()-.5)*.14);
@@ -520,10 +542,10 @@ function sched(){const sd=60/S.m.bpm/4;while(nt<A.currentTime+.12){const t=nt+(t
 function clearPH(){lastPH.forEach(c=>c&&c.classList.remove('ph'));lastPH=[]}
 function markPH(tk){clearPH();S.seq.forEach((L,i)=>{const pos=tk%L.len,j=pos-page*32;if(j>=0&&j<viewN()){const c=CELLS[i][j];c.classList.add('ph');lastPH.push(c)}})}
 /* ---------- draw ---------- */
-const buf=new Float32Array(1024);const SC=[];
+const buf=new Float32Array(1024);const SC=[];const SCOPE='#ffc978';var EXTBPM=0;   // EXTBPM: tempo the DAW dictates (plugin), 0 = own tempo
 function frame(){requestAnimationFrame(frame);{const l=document.querySelector('#sync .led');if(l)l.classList.toggle('on',performance.now()-ck.last<300)}if(!A)return;const now=A.currentTime;let cur=null;while(VQ.length&&VQ[0].t<=now)cur=VQ.shift();if(cur){LT=cur;if(play)markPH(cur.tick)}
  N.ch.forEach((n,i)=>{const cv=SC[i]||(SC[i]=$('#sc'+i)),x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2;n.an.getFloatTimeDomainData(buf.subarray(0,512));
-  x.strokeStyle='#3c4044';x.lineWidth=1;x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke();x.strokeStyle='#cfae88';x.lineWidth=2.4;x.beginPath();let pk=0;
+  x.strokeStyle='#2c2721';x.lineWidth=1;x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke();x.strokeStyle=SCOPE;x.shadowColor='rgba(255,190,100,.6)';x.shadowBlur=6;x.lineWidth=2.4;x.beginPath();let pk=0;
   for(let j=0;j<512;j++){const v=buf[j];pk=Math.max(pk,Math.abs(v));const X=j/511*W,Y=H/2-v*H*.45;j?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();$('#mt'+i).style.height=Math.min(100,pk*100)+'%'});
  [['aL','mtL'],['aR','mtR']].forEach(([a,id])=>{N[a].getFloatTimeDomainData(buf);let pk=0;for(let j=0;j<1024;j++)pk=Math.max(pk,Math.abs(buf[j]));$('#'+id).style.height=Math.min(100,pk*100)+'%'})}
 /* ---------- presets & random ---------- */
@@ -636,7 +658,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const MK='magnetic.midi.v1';let MA=null,MIDI={map:{},notes:1},learn=0,lsel=null,clr=0;const EDGE={};
 try{const m=JSON.parse(LS.getItem(MK)||'null');if(m&&m.map)MIDI=m}catch(e){}
 const midiSave=()=>{try{LS.setItem(MK,JSON.stringify(MIDI))}catch(e){}};
-const LSEL='.kn,.fd,.num,button,[data-pad]';
+const LSEL='.kn,.num,button,[data-pad]';
 function lkey(el){if(el.dataset.k)return'k:'+el.dataset.k;if(el.dataset.pad!=null)return'p:'+el.dataset.pad;
  for(const x of['t','rndc','slot','eng','fxp','mode','steps','page','route','len'])if(el.dataset[x]!=null)return`b:[data-${x}="${el.dataset[x]}"]`;return el.id?'b:#'+el.id:null}
 function lels(k){const s=k.slice(2);return k[0]==='k'?$$(`[data-k="${s}"]`):k[0]==='p'?$$(`[data-pad="${s}"]`):$$(s)}
@@ -696,19 +718,21 @@ function syncUI(){const b=$('#sync');b.innerHTML=`<i class="led"></i>${EXT?'EXT'
 buildMid();buildSeq();buildFx();patUI();syncUI();
 let drag=null;
 document.addEventListener('pointerdown',e=>{initAudio();if(A.state!=='running')A.resume()},{capture:true});
-document.addEventListener('pointerdown',e=>{const el=e.target.closest('.kn,.fd,.num');if(!el)return;e.preventDefault();el.setPointerCapture(e.pointerId);el.focus({preventScroll:true});
- const[o,key,d]=ref(el.dataset.k);drag={el,y:e.clientY,n:norm(d,o[key]),d,fd:el.classList.contains('fd')};showP(el.dataset.k)});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('.kn,.num');if(!el||e.target.tagName==='INPUT')return;e.preventDefault();
+ if(el.dataset.k==='m.bpm'&&EXTBPM){tempoLocked();return}el.setPointerCapture(e.pointerId);el.focus({preventScroll:true});
+ const[o,key,d]=ref(el.dataset.k);drag={el,y:e.clientY,n:norm(d,o[key]),d};showP(el.dataset.k)});
 document.addEventListener('pointermove',e=>{if(!drag)return;const sc=zoomS(),dy=(drag.y-e.clientY)/sc,
- span=drag.fd?drag.el.clientHeight-13:(e.shiftKey?900:drag.el.classList.contains('num')?500:170);set(drag.el.dataset.k,denorm(drag.d,drag.n+dy/span))});
+ span=e.shiftKey?900:drag.el.classList.contains('num')?500:170;set(drag.el.dataset.k,denorm(drag.d,drag.n+dy/span))});
 document.addEventListener('pointerup',()=>{drag=null});
-document.addEventListener('dblclick',e=>{const el=e.target.closest('.kn,.fd,.num');if(!el)return;const k=el.dataset.k,[o2,key]=ref(k,DEF);let v=o2[key];
+document.addEventListener('dblclick',e=>{const el=e.target.closest('.kn,.num');if(!el)return;if(el.classList.contains('num')){editTempo(el);return}const k=el.dataset.k,[o2,key]=ref(k,DEF);let v=o2[key];
  const p=k.split('.');if(p[1]==='v'&&+p[0].slice(1)===5)v=({...VB,...VE[S.ch[5].eng]})[key];if(p[0]==='fx')v=FXPRE[p[1]][S.fx[p[1]].pre][key]??DEF.fx[p[1]][key];set(k,v)});
-document.addEventListener('wheel',e=>{const el=e.target.closest('.kn,.fd,.num');if(!el)return;e.preventDefault();const k=el.dataset.k,[o,key,d]=ref(k);
+document.addEventListener('wheel',e=>{const el=e.target.closest('.kn,.num');if(!el)return;if(el.dataset.k==='m.bpm'&&EXTBPM){tempoLocked();return}e.preventDefault();const k=el.dataset.k,[o,key,d]=ref(k);
  set(k,d.step&&(d.max-d.min)<=40?o[key]+(e.deltaY<0?d.step:-d.step):denorm(d,norm(d,o[key])+(e.deltaY<0?.02:-.02)))},{passive:false});
 document.addEventListener('keydown',e=>{const el=document.activeElement;
- if(el&&el.matches('.kn,.fd,.num')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const k=el.dataset.k,[o,key,d]=ref(k),u=e.key==='ArrowUp'||e.key==='ArrowRight'?1:-1;
+ if(el&&el.matches('.kn,.num')&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();const k=el.dataset.k,[o,key,d]=ref(k),u=e.key==='ArrowUp'||e.key==='ArrowRight'?1:-1;
   set(k,d.step&&(d.max-d.min)<=40?o[key]+u*d.step:denorm(d,norm(d,o[key])+u*(e.shiftKey?.005:.02)));return}
  if(e.target.tagName==='INPUT')return;
+ if(e.key==='Enter'&&el&&el.matches('.num')){e.preventDefault();editTempo(el);return}
  if(e.code==='Space'){e.preventDefault();play?stopT():startT()}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo()}
  if(e.key==='Escape'){$('#dlg').hidden=true;if(learn)setLearn(0)}
@@ -734,7 +758,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,[data-pad
   case'undo':undo();break;case'rand':randomize();$('#lk').textContent='RANDOM · everything except master volume';break;
   case'sync':EXT=EXT?0:1;if(EXT){if(play&&!ck.run)stopT();midiInit().then(r=>{if(r!=='ok'){$('#lk').textContent='SYNC EXT needs MIDI: open MIDI for details';$('#lv').textContent=''}})}else if(ck.run)extStop();syncUI();lcdIdle();break;
   case'midib':learn?setLearn(0):midiDlg();break;
-  case'fxb':{const w=$('#fxw');w.hidden=!w.hidden;t.classList.toggle('on',!w.hidden);break}case'fxc':$('#fxw').hidden=true;$('#fxb').classList.remove('on');break;
+  case'fxb':panel('fxw','fxb');break;case'fxc':panel('fxw','fxb',0);break;case'seqb':panel('sqw','seqb');break;case'sqc':panel('sqw','seqb',0);break;
   case'tap':{const now=performance.now();TAPS.push(now);while(TAPS.length&&now-TAPS[0]>3000)TAPS.shift();if(TAPS.length>1){const iv=(TAPS[TAPS.length-1]-TAPS[0])/(TAPS.length-1);set('m.bpm',Math.round(60000/iv))}break}
   case'shl':case'shr':{const L=S.seq[sel],a=L.st.slice(0,L.len),r=t.id==='shr'?a.unshift(a.pop()):a.push(a.shift());L.st.splice(0,L.len,...a);laneUI(sel);break}
   case'lclr':snap();S.seq[sel].st.forEach(x=>x.on=0);laneUI(sel);break;
@@ -755,12 +779,32 @@ $('#lanes').addEventListener('pointerup',()=>{sd=null});
 $('#lanes').addEventListener('dblclick',e=>{const c=e.target.closest('.cell');if(!c||mode==='step')return;const i=+c.dataset.l,x=S.seq[i].st[page*32+(+c.dataset.j)];x.on=x.on?0:1;laneUI(i)});
 function stepLcd(i,s){const x=S.seq[i].st[s];$('#lk').textContent=`${CH[i].n} · STEP ${s+1}`;$('#lv').textContent=`VEL ${Math.round(x.vel*100)} · ${x.p>0?'+':''}${x.p} st · GATE ${x.g.toFixed(2)}`;clearTimeout(lcdT);lcdT=setTimeout(lcdIdle,1800)}
 /* zoom */
-let zoom=0;const zoomS=()=>{const r=$('#rack').getBoundingClientRect();return r.width/1760};
-function fit(){const W=innerWidth-24,H=innerHeight-24,s=zoom||Math.max(.3,Math.min(W/1760,H/930));$('#rack').style.transform=`scale(${s})`;$('#sz').style.width=1760*s+'px';$('#sz').style.height=930*s+'px';$('#zf').textContent=zoom?Math.round(s*100)+'%':'FIT'}
+const RW=1920,RH=1000;   // logical rack size; the whole instrument scales to the window
+let zoom=0;const zoomS=()=>{const r=$('#rack').getBoundingClientRect();return r.width/RW};
+function fit(){const W=innerWidth-16,H=innerHeight-16,s=zoom||Math.max(.3,Math.min(W/RW,H/RH));$('#rack').style.transform=`scale(${s})`;$('#sz').style.width=RW*s+'px';$('#sz').style.height=RH*s+'px';$('#zf').textContent=zoom?Math.round(s*100)+'%':'FIT'}
 addEventListener('resize',fit);fit();
-function fitLogo(){const mg=$('#mg'),rd=$('#rd'),W=218;mg.style.fontSize='52px';mg.style.fontSize=52*W/mg.offsetWidth+'px';rd.style.letterSpacing='0px';rd.style.marginRight='0px';
- const ls=(mg.offsetWidth-rd.offsetWidth)/(rd.textContent.length-1);rd.style.letterSpacing=ls+'px';rd.style.marginRight=-ls+'px'}
-fitLogo();document.fonts&&document.fonts.ready.then(fitLogo);
+/* floating panels: SEQ and FX open/close and can be dragged by their title bar */
+function panel(id,btn,show){const w=$('#'+id);w.hidden=show==null?!w.hidden:!show;$('#'+btn).classList.toggle('on',!w.hidden);if(!w.hidden&&id==='sqw')seqUI()}
+let pdrag=null;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-drag]');if(!h||e.target.closest('button,.chip'))return;const w=$('#'+h.dataset.drag),pn=w.parentElement,sc=zoomS();
+ const r=w.getBoundingClientRect(),q=pn.getBoundingClientRect();w.style.width=r.width/sc+'px';w.style.height=r.height/sc+'px';w.style.right='auto';w.style.bottom='auto';
+ pdrag={w,x:e.clientX,y:e.clientY,l:(r.left-q.left)/sc,t:(r.top-q.top)/sc,maxL:(q.width-r.width)/sc,maxT:(q.height-r.height)/sc};h.setPointerCapture(e.pointerId);e.preventDefault()});
+document.addEventListener('pointermove',e=>{if(!pdrag)return;const sc=zoomS(),d=pdrag;d.w.style.left=Math.max(0,Math.min(d.maxL,d.l+(e.clientX-d.x)/sc))+'px';d.w.style.top=Math.max(0,Math.min(d.maxT,d.t+(e.clientY-d.y)/sc))+'px'});
+document.addEventListener('pointerup',()=>{pdrag=null});
+/* tempo: double-click (or Enter) the display, type the BPM, Enter confirms, Esc cancels */
+const BPM_MIN=MS.bpm.min,BPM_MAX=MS.bpm.max;
+function tempoLocked(){$('#lk').textContent='TEMPO FOLLOWS THE DAW · change it in the DAW project';$('#lv').textContent=(Math.round(EXTBPM*10)/10)+' BPM';clearTimeout(lcdT);lcdT=setTimeout(lcdIdle,2400)}
+function editTempo(el){if(EXTBPM){tempoLocked();return}if(el.querySelector('input'))return;
+ const v=el.querySelector('.v'),u=el.querySelector('.u'),inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.maxLength=6;inp.value=Math.round(S.m.bpm);inp.setAttribute('aria-label','Tempo in BPM');
+ v.hidden=u.hidden=true;el.appendChild(inp);inp.focus();inp.select();let done=0;
+ $('#lk').textContent=`TYPE A TEMPO · ${BPM_MIN}–${BPM_MAX} BPM · Enter confirms, Esc cancels`;$('#lv').textContent='';clearTimeout(lcdT);
+ const close=()=>{done=1;inp.remove();v.hidden=u.hidden=false;syncEl(el);el.focus({preventScroll:true})};
+ const commit=fromBlur=>{if(done)return;const x=parseFloat(inp.value.replace(',','.'));
+  if(!Number.isFinite(x)){if(fromBlur){close();lcdIdle();return}inp.classList.add('bad');$('#lk').textContent=`NOT A NUMBER · type a tempo from ${BPM_MIN} to ${BPM_MAX} BPM`;return}
+  const c=Math.min(BPM_MAX,Math.max(BPM_MIN,Math.round(x)));close();set('m.bpm',c);
+  $('#lk').textContent=c!==Math.round(x)?`TEMPO LIMITED TO ${BPM_MIN}–${BPM_MAX} BPM`:'TEMPO';$('#lv').textContent=c+' BPM';clearTimeout(lcdT);lcdT=setTimeout(lcdIdle,1800)};
+ inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();commit(0)}else if(e.key==='Escape'){e.preventDefault();close();lcdIdle()}else inp.classList.remove('bad')});
+ inp.addEventListener('blur',()=>commit(1))}
 /* ---------- plugin host bridge (JUCE WebView). Inactive in a normal browser. ---------- */
 if(HOST){
  const BE=window.__JUCE__.backend,emit=(t,o)=>BE.emitEvent('mg',Object.assign({t},o||{}));
@@ -798,7 +842,8 @@ if(HOST){
   case'params':msg.list.forEach(([id,v])=>applyId(id,v));HSEQ=msg.seq;lastJ=JSON.stringify(S);break;
   case'load':HSEQ=msg.seq;loadState(msg.s);lastJ=JSON.stringify(S);break;
   case'midi':msg.list.forEach(d=>{const n=MIDI.notes;MIDI.notes=0;try{onMidi({data:d,timeStamp:performance.now()})}finally{MIDI.notes=n}});break;
-  case'st':{const wasHost=HS.host,ob=HS.bpm;Object.assign(HS,msg);if(Math.abs(HS.bpm-ob)>.05&&!drag)lcdIdle();if(HS.sc)HS.sc.forEach((a,i)=>SCV[i]=a);
+  case'st':{const wasHost=HS.host,ob=HS.bpm;Object.assign(HS,msg);if(Math.abs(HS.bpm-ob)>.05&&!drag)lcdIdle();
+   {const nb=msg.ht?msg.bpm:0;if(Math.abs(nb-EXTBPM)>.001){EXTBPM=nb;syncK('m.bpm')}}if(HS.sc)HS.sc.forEach((a,i)=>SCV[i]=a);
    if(!!HS.playing!==!!play){play=HS.playing?1:0;$('#play').classList.toggle('on',!!play);if(!play){VQ=[];clearPH()}lcdIdle()}
    if(wasHost!==HS.host){syncUI();lcdIdle()}
    if(play&&HS.tick>=0&&HS.tick!==LT.tick){LT={t:A.currentTime,tick:HS.tick};markPH(HS.tick)}
@@ -807,7 +852,7 @@ if(HOST){
   case'file':if(msg.kind==='preset')importPreset(msg.text);else importPat(msg.text);break}});
  frame=function(){requestAnimationFrame(frame);const l=document.querySelector('#sync .led');if(l)l.classList.toggle('on',!!HS.host);
   for(let i=0;i<6;i++){const cv=SC[i]||(SC[i]=$('#sc'+i)),x=cv.getContext('2d'),W=cv.width=cv.clientWidth*2,H=cv.height=cv.clientHeight*2,d=SCV[i]||[];
-   x.strokeStyle='#3c4044';x.lineWidth=1;x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke();x.strokeStyle='#cfae88';x.lineWidth=2.4;x.beginPath();
+   x.strokeStyle='#2c2721';x.lineWidth=1;x.beginPath();x.moveTo(0,H/2);x.lineTo(W,H/2);x.stroke();x.strokeStyle=SCOPE;x.shadowColor='rgba(255,190,100,.6)';x.shadowBlur=6;x.lineWidth=2.4;x.beginPath();
    const n=Math.max(2,d.length);for(let j=0;j<n;j++){const v=(d[j]||0)/1000,X=j/(n-1)*W,Y=H/2-v*H*.45;j?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();$('#mt'+i).style.height=Math.min(100,(HS.pk[i]||0)/10)+'%'}
   $('#mtL').style.height=Math.min(100,HS.mL/10)+'%';$('#mtR').style.height=Math.min(100,HS.mR/10)+'%'};
  syncUI();emit('ready',{});

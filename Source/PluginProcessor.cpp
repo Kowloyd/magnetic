@@ -1,5 +1,7 @@
 #include "PluginProcessor.h"
-#include "PluginEditor.h"
+#if ! MAGNETIC_HEADLESS
+ #include "PluginEditor.h"
+#endif
 #include <BinaryData.h>
 #include "StateIO.h"
 
@@ -152,7 +154,7 @@ void MagneticProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     int bits = 0;
     for (int c = 0; c < 6; ++c) if (engine.channels[c].flash) { bits |= 1 << c; engine.channels[c].flash = false; }
     flashBits.fetch_or (bits);
-    stPlaying.store (st.playing); stTick.store (st.tick); stBpm.store (st.bpm); stHost.store (st.host);
+    stPlaying.store (st.playing); stTick.store (st.tick); stBpm.store (st.bpm); stHost.store (st.host); stHostTempo.store (tr.hasHostTempo);
     if (tr.hostPlaying) internalRun.store (false);   // the DAW took over the transport
 }
 
@@ -290,7 +292,7 @@ juce::Array<juce::var> MagneticProcessor::drainMidiForUi()
 
 MagneticProcessor::Meter MagneticProcessor::getMeter()
 {
-    return { stPlaying.load(), stTick.load(), stBpm.load(), stHost.load(), flashBits.exchange (0) };
+    return { stPlaying.load(), stTick.load(), stBpm.load(), stHost.load(), flashBits.exchange (0), stHostTempo.load() };
 }
 
 void MagneticProcessor::getScope (int ch, int* out128, int& peak)
@@ -381,11 +383,15 @@ void MagneticProcessor::setStateInformation (const void* data, int size)
         uiKnown[(size_t) i] = raw[(size_t) i]->load();
     }
     loadPatternFromVar (s);
-    editorW = juce::jlimit (640, 4000, (int) root.getProperty ("w", editorW));
-    editorH = juce::jlimit (360, 3000, (int) root.getProperty ("h", editorH));
+    editorW = juce::jlimit (960, 4000, (int) root.getProperty ("w", editorW));
+    editorH = juce::jlimit (500, 3000, (int) root.getProperty ("h", editorH));
     ++stateGeneration;
 }
 
+#if MAGNETIC_HEADLESS   // the automated tests build the processor without the WebView editor
+juce::AudioProcessorEditor* MagneticProcessor::createEditor() { return nullptr; }
+#else
 juce::AudioProcessorEditor* MagneticProcessor::createEditor() { return new MagneticEditor (*this); }
+#endif
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new MagneticProcessor(); }
