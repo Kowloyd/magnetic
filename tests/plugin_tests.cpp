@@ -6,6 +6,8 @@
 // are replayed here through the same entry points the editor uses, closing the GUI -> DSP chain.
 #include "TestCommon.h"
 #include "../Source/PluginProcessor.h"
+#include "../Source/AsciiHtml.h"
+#include <BinaryData.h>
 
 using namespace mgtest;
 
@@ -251,7 +253,20 @@ int main (int argc, char** argv)
             }
             R.check (n > 0 && wrong == 0 && miss.isEmpty(), "bridge", "replay of the messages the real GUI sent when every control was moved",
                      juce::String (n) + " messages, " + juce::String (wrong) + " wrong, unknown IDs: " + (miss.isEmpty() ? "none" : miss.joinIntoString (",")));
+            // engine choice and FX routing are not single knobs: the GUI sends them inside its full-state push
+            int ns = 0, wrongS = 0;
             std::set<juce::String> covered;
+            if (auto* vs = log["viaState"].getArray())
+                for (auto& m : *vs)
+                {
+                    const auto id = m["id"].toString(); const int i = paramIndex (id);
+                    int sq = 0; p->collectParamDeltas (sq);
+                    p->applyUiState (m["s"], sq);
+                    ++ns;
+                    if (i < 0 || std::abs (rawOf (*p, i) - (float) (double) m["v"]) > 1e-4f) ++wrongS; else covered.insert (id);
+                }
+            R.check (ns > 0 && wrongS == 0, "bridge", "replay of the GUI state pushes (SYNTH engine buttons, FX routing) sets their parameters",
+                     juce::String (ns) + " states, " + juce::String (wrongS) + " wrong");
             for (auto& m : *log["params"].getArray()) covered.insert (m["id"].toString());
             juce::StringArray notCovered;
             for (int i = 0; i < mg::kNumParams; ++i) if (! covered.count (mg::kParams[i].id)) notCovered.add (mg::kParams[i].id);
@@ -299,6 +314,18 @@ int main (int argc, char** argv)
         stop = true; audio.join();
         R.check (finiteOut.load(), "threads", "2 s of GUI/host parameter traffic while the audio thread runs: no crash, finite output",
                  juce::String (ops) + " parameter changes");
+    }
+    {   // the page the editor serves: pure ASCII so that every web view shows the same characters
+        int size = 0;
+        const auto* data = BinaryData::getNamedResource ("index_html", size);
+        const std::string src (data ? data : "", (size_t) size), out = mg::asciiHtml (src);
+        size_t nonAscii = 0, highOut = 0;
+        for (size_t i = 0; i < src.size(); ++i) if (((unsigned char) src[i] & 0xC0) == 0xC0) ++nonAscii;   // UTF-8 lead bytes
+        for (char ch : out) if ((unsigned char) ch >= 0x80) ++highOut;
+        R.check (size > 0 && nonAscii > 0 && highOut == 0, "editor", "served GUI page is pure ASCII (special characters escaped for any web view)",
+                 juce::String ((int) nonAscii) + " characters escaped, " + juce::String ((int) highOut) + " non-ASCII bytes left");
+        if (report.isNotEmpty())   // the GUI test checks this page renders exactly like the original
+            juce::File::getCurrentWorkingDirectory().getChildFile (report).getSiblingFile ("index.ascii.html").replaceWithData (out.data(), out.size());
     }
     return R.finish ("MAGNETIC plugin tests", report);
 }

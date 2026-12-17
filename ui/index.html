@@ -818,7 +818,7 @@ if(HOST){
  startT=()=>{emit('transport',{play:1});if(HS.host){$('#lk').textContent='The DAW is playing: MAGNETIC follows its transport';clearTimeout(lcdT);lcdT=setTimeout(lcdIdle,1800)}};
  stopT=()=>{if(!HS.host)emit('transport',{play:0})};
  const lcd0=lcdIdle;lcdIdle=()=>{EXT=0;if(HS.host&&!learn){$('#lk').textContent='PLAYING · DAW SYNC · '+S.name;$('#lv').textContent=(Math.round(HS.bpm*10)/10)+' BPM';return}
-  lcd0();if(!learn&&Math.round(HS.bpm)!==Math.round(S.m.bpm))$('#lv').textContent=(Math.round(HS.bpm*10)/10)+' BPM · DAW'};
+  lcd0();if(!learn&&HS.ht&&Math.round(HS.bpm)!==Math.round(S.m.bpm))$('#lv').textContent=(Math.round(HS.bpm*10)/10)+' BPM · DAW'};
  syncUI=()=>{const b=$('#sync');b.innerHTML='<i class="led"></i>DAW';b.title='Tempo, play/stop and loops follow the DAW automatically';b.classList.toggle('on',!!HS.host)};
  document.addEventListener('click',e=>{if(e.target.closest('#sync')){e.stopImmediatePropagation();$('#lk').textContent='DAW SYNC IS AUTOMATIC · tempo, play/stop, loop and position';$('#lv').textContent='';clearTimeout(lcdT);lcdT=setTimeout(lcdIdle,2200)}},true);
  // MIDI arrives from the DAW track (the C++ side forwards it here for MIDI learn); notes are played by the engine.

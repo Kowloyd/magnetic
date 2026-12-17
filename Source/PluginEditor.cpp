@@ -1,13 +1,14 @@
 #include "PluginEditor.h"
 #include <BinaryData.h>
+#include "AsciiHtml.h"
 
 namespace
 {
 const char* mimeFor (const juce::String& name)
 {
-    if (name.endsWithIgnoreCase (".html")) return "text/html";
-    if (name.endsWithIgnoreCase (".css")) return "text/css";
-    if (name.endsWithIgnoreCase (".js")) return "text/javascript";
+    if (name.endsWithIgnoreCase (".html")) return "text/html; charset=utf-8";
+    if (name.endsWithIgnoreCase (".css")) return "text/css; charset=utf-8";
+    if (name.endsWithIgnoreCase (".js")) return "text/javascript; charset=utf-8";
     if (name.endsWithIgnoreCase (".json")) return "application/json";
     if (name.endsWithIgnoreCase (".png")) return "image/png";
     if (name.endsWithIgnoreCase (".jpg")) return "image/jpeg";
@@ -33,8 +34,10 @@ std::optional<juce::WebBrowserComponent::Resource> MagneticEditor::getResource (
         int size = 0;
         if (const auto* data = BinaryData::getNamedResource (BinaryData::namedResourceList[i], size))
         {
-            std::vector<std::byte> bytes ((size_t) size);
-            std::memcpy (bytes.data(), data, (size_t) size);
+            std::string text (static_cast<const char*> (data), (size_t) size);
+            if (path.endsWithIgnoreCase (".html")) text = mg::asciiHtml (text);   // see AsciiHtml.h
+            std::vector<std::byte> bytes (text.size());
+            std::memcpy (bytes.data(), text.data(), text.size());
             return juce::WebBrowserComponent::Resource { std::move (bytes), mimeFor (path) };
         }
     }
@@ -67,9 +70,11 @@ MagneticEditor::MagneticEditor (MagneticProcessor& p)
     addAndMakeVisible (*web);
     web->goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
 
+    // read the saved size first: setResizeLimits clamps the still 0 x 0 editor and resized() would overwrite it
+    const int w = proc.editorW, h = proc.editorH;
     setResizable (true, true);
     setResizeLimits (960, 500, 3840, 2000);
-    setSize (proc.editorW, proc.editorH);
+    setSize (w, h);
     startTimerHz (30);
 }
 

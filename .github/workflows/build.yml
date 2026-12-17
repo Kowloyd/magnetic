@@ -48,15 +48,15 @@ jobs:
 
       - name: Configure (Linux)
         if: runner.os == 'Linux'
-        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DMAGNETIC_TESTS=ON
 
       - name: Configure (Windows)
         if: runner.os == 'Windows'
-        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DJUCE_WEBVIEW2_PACKAGE_LOCATION="${{ env.WV2_DIR }}"
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DJUCE_WEBVIEW2_PACKAGE_LOCATION="${{ env.WV2_DIR }}" -DMAGNETIC_TESTS=ON
 
       - name: Configure (macOS)
         if: runner.os == 'macOS'
-        run: cmake -S . -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+        run: cmake -S . -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DMAGNETIC_TESTS=ON
 
       - name: Build
         run: cmake --build build --config Release --parallel 4 --target Magnetic_VST3 Magnetic_CLAP Magnetic_Standalone
@@ -65,12 +65,58 @@ jobs:
         if: runner.os == 'macOS'
         run: cmake --build build --config Release --parallel 4 --target Magnetic_AU
 
+      - name: Build tests
+        run: cmake --build build --config Release --parallel 4 --target magnetic_engine_tests magnetic_plugin_tests
+
+      - name: Engine and plugin tests (DSP, sequencer, tempo, host sync, state, MIDI, GUI bridge)
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: GUI tests (Linux, Chromium)
+        if: runner.os == 'Linux'
+        run: |
+          npm install --no-save --no-package-lock playwright@1.49.1
+          npx playwright install --with-deps chromium
+          node tests/gui/gui_test.js build/gui-test build/index.ascii.html
+          build/magnetic_plugin_tests_artefacts/Release/magnetic_plugin_tests build/plugin-test-report.md build/gui-test/gui-messages.json
+
       - name: Validate with pluginval (Linux)
         if: runner.os == 'Linux'
         run: |
           curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
           unzip -q pv.zip
           xvfb-run -a ./pluginval --strictness-level 8 --validate-in-process build/Magnetic_artefacts/Release/VST3/MAGNETIC.vst3
+
+      - name: Validate with pluginval (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip
+          7z x -y pv.zip > /dev/null
+          ./pluginval.exe --strictness-level 8 --validate-in-process build/Magnetic_artefacts/Release/VST3/MAGNETIC.vst3
+
+      - name: Validate with pluginval and auval (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          curl -sL -o pv.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pv.zip
+          A=build/Magnetic_artefacts/Release
+          pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate-in-process $A/VST3/MAGNETIC.vst3
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R $A/AU/MAGNETIC.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar 2>/dev/null || true
+          auval -v aumu Mgnt Fone
+          pluginval.app/Contents/MacOS/pluginval --strictness-level 8 --validate-in-process ~/Library/Audio/Plug-Ins/Components/MAGNETIC.component
+
+      - name: Test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ runner.os }}
+          path: |
+            build/*-test-report.md
+            build/gui-test/*.md
+            build/gui-test/*.png
+          if-no-files-found: ignore
 
       - name: Package
         shell: bash
